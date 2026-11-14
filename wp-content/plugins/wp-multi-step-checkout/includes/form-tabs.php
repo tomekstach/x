@@ -20,9 +20,14 @@ do_action('wpmc_before_tabs');
 $show_steps_tabs = false;
 foreach (WC()->cart->get_cart() as $cart_item) {
     $product_id = $cart_item['product_id'];
-    if (has_term('bieg', 'product_cat', $product_id)) {
-        $show_steps_tabs = true;
-        break;
+    $product_categories = get_the_terms($product_id, 'product_cat');
+    if ($product_categories && ! is_wp_error($product_categories)) {
+        foreach ($product_categories as $category) {
+            if (get_term_meta($category->term_id, 'is_running_category', true) === '1') {
+                $show_steps_tabs = true;
+                break 2;
+            }
+        }
     }
 }
 

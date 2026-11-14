@@ -88,9 +88,14 @@ function custom_before_order_review_heading()
     $show_runs = false;
     foreach (WC()->cart->get_cart() as $cart_item) {
         $product_id = $cart_item['product_id'];
-        if (has_term('bieg', 'product_cat', $product_id)) {
-            $show_runs = true;
-            break;
+        $product_categories = get_the_terms($product_id, 'product_cat');
+        if ($product_categories && ! is_wp_error($product_categories)) {
+            foreach ($product_categories as $category) {
+                if (get_term_meta($category->term_id, 'is_running_category', true) === '1') {
+                    $show_runs = true;
+                    break 2;
+                }
+            }
         }
     }
 
@@ -651,7 +656,6 @@ function custom_cron_event_callback()
                             // Update the price for the product
                             update_post_meta($variationID, '_sale_price', $currentPrice);
                             update_post_meta($variationID, '_sale_price_dates_to', $timestamp);
-                            echo 'Price updated for product ID: ' . $variationID . ' to: ' . $currentPrice . '<br>';
                         }
                     }
 
@@ -755,7 +759,15 @@ function wpml_url_by_slug(string $slug, string $post_type): ?string
 add_filter('woocommerce_add_to_cart_redirect', function ($url) {
 
     // Kategorie działające standardowo (slug-i)
-    $normal_cats = array('dodatki', 'Dodatki', 'koszulki', 'Koszulki', 'bluzy', 'Bluzy', 'akcesoria', 'Akcesoria'); // <-- wstaw swoje kategorie, możesz dodać więcej
+    // $normal_cats = array('dodatki', 'Dodatki', 'koszulki', 'Koszulki', 'bluzy', 'Bluzy', 'akcesoria', 'Akcesoria'); // <-- wstaw swoje kategorie, możesz dodać więcej
+    // Pobierz slug-i kategorii, które mają działać standardowo (czyli mają ustawione pole ACF is_runnig_category na false)
+    $normal_cats = [];
+    $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
+    foreach ($terms as $term) {
+        if (get_term_meta($term->term_id, 'is_running_category', true) !== '1') {
+            $normal_cats[] = $term->slug;
+        }
+    }
 
     // Sprawdzenie produktów w koszyku
     foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
@@ -768,7 +780,10 @@ add_filter('woocommerce_add_to_cart_redirect', function ($url) {
 });
 
 add_action('template_redirect', function () {
-    if (is_product_category('dodatki') or is_product_category('koszulki') or is_product_category('bluzy') or is_product_category('akcesoria')) {
+    // Sprawdzenie, czy jesteśmy na stronie kategorii, która ma standardowy layout
+    $product_cat = get_queried_object();
+    if ($product_cat && get_term_meta($product_cat->term_id, 'is_running_category', true) !== '1') {
+        // if (is_product_category('dodatki') or is_product_category('koszulki') or is_product_category('bluzy') or is_product_category('akcesoria')) {
         // ID strony zbudowanej w edytorze bloków
         $page_id = 7611; // <-- wstaw ID swojej strony blokowej Getwid
         // $page_id = 3913;
@@ -793,7 +808,11 @@ add_action('template_redirect', function () {
 add_action('template_redirect', function () {
     if (is_product()) {
         global $post;
-        if (has_term('dodatki', 'product_cat', $post) or has_term('koszulki', 'product_cat', $post) or has_term('bluzy', 'product_cat', $post) or has_term('akcesoria', 'product_cat', $post)) {
+        $product_cat = get_the_terms($post->ID, 'product_cat');
+        if (get_term_meta($product_cat[0]->term_id, 'is_running_category', true) === '1') {
+            remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20);
+        } else {
+            // if (has_term('dodatki', 'product_cat', $post) or has_term('koszulki', 'product_cat', $post) or has_term('bluzy', 'product_cat', $post) or has_term('akcesoria', 'product_cat', $post)) {
 
             // ID Twojej strony-blokowego szablonu
             $page_id = 7613; // <-- PODSTAW ID
@@ -811,8 +830,6 @@ add_action('template_redirect', function () {
                     echo '</div>';
                 }
             }, 1);
-        } elseif (has_term('bieg', 'product_cat', $post)) {
-            remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20);
         }
     }
 });
@@ -947,8 +964,10 @@ function custom_new_order_email_recipient_by_category($recipient, $order)
 
     foreach ($order->get_items() as $item) {
         $product_id = $item->get_product_id();
+        $product_cat = wp_get_post_terms($product_id, 'product_cat');
 
-        if (has_term('koszulki', 'product_cat', $product_id) or has_term('bluzy', 'product_cat', $product_id) or has_term('akcesoria', 'product_cat', $product_id) or has_term('dodatki', 'product_cat', $product_id)) {
+        if ($product_cat && get_term_meta($product_cat[0]->term_id, 'is_running_category', true) !== '1') {
+            // if (has_term('koszulki', 'product_cat', $product_id) or has_term('bluzy', 'product_cat', $product_id) or has_term('akcesoria', 'product_cat', $product_id) or has_term('dodatki', 'product_cat', $product_id)) {
 
             // DODATKOWY ODBIORCA
             $recipient .= ', sklep@xrun.pl';
@@ -966,10 +985,9 @@ function custom_new_order_email_recipient_by_category($recipient, $order)
 /**
  * Sprawdź czy WSZYSTKIE produkty w koszyku należą do podanej kategorii.
  *
- * @param string $category_slug Slug kategorii produktowej WooCommerce.
  * @return bool
  */
-function xrun_cart_has_only_category(string $category_slug): bool
+function xrun_cart_has_only_run_category(): bool
 {
     if (! WC()->cart) {
         return false;
@@ -979,7 +997,17 @@ function xrun_cart_has_only_category(string $category_slug): bool
         return false;
     }
     foreach ($cart_items as $cart_item) {
-        if (! has_term($category_slug, 'product_cat', (int) $cart_item['product_id'])) {
+        $product_categories = get_the_terms((int) $cart_item['product_id'], 'product_cat');
+        $has_run_category = false;
+        if ($product_categories && ! is_wp_error($product_categories)) {
+            foreach ($product_categories as $category) {
+                if (get_term_meta($category->term_id, 'is_running_category', true) === '1') {
+                    $has_run_category = true;
+                    break;
+                }
+            }
+        }
+        if (! $has_run_category) {
             return false;
         }
     }
@@ -993,7 +1021,7 @@ function xrun_cart_has_only_category(string $category_slug): bool
 add_filter('wpmc_modify_steps', 'xrun_hide_shipping_step_for_bieg');
 function xrun_hide_shipping_step_for_bieg(array $steps): array
 {
-    if (! xrun_cart_has_only_category('bieg')) {
+    if (! xrun_cart_has_only_run_category()) {
         return $steps;
     }
 
@@ -1018,7 +1046,7 @@ function xrun_hide_shipping_step_for_bieg(array $steps): array
 add_filter('woocommerce_cart_needs_shipping_address', 'xrun_no_shipping_address_for_bieg');
 function xrun_no_shipping_address_for_bieg(bool $needs_shipping): bool
 {
-    if (xrun_cart_has_only_category('bieg')) {
+    if (xrun_cart_has_only_run_category()) {
         return false;
     }
     return $needs_shipping;
@@ -1031,7 +1059,7 @@ function xrun_no_shipping_address_for_bieg(bool $needs_shipping): bool
 add_filter('woocommerce_cart_needs_shipping', 'xrun_no_shipping_for_bieg');
 function xrun_no_shipping_for_bieg(bool $needs_shipping): bool
 {
-    if (xrun_cart_has_only_category('bieg')) {
+    if (xrun_cart_has_only_run_category()) {
         return false;
     }
     return $needs_shipping;
@@ -1170,25 +1198,32 @@ add_action('woocommerce_add_to_cart', 'xrun_add_kids_cart_items', 20, 6);
 // Add your custom action
 function custom_woocommerce_before_main_content()
 {
-    // Wyświetl wszystkie kategorie aktualnego produktu
-    $product_categories = wc_get_product_category_list(get_the_ID());
-
     $product = wc_get_product(get_the_ID());
 
+    $normal_cats = [];
+    $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
+    foreach ($terms as $term) {
+        if (get_term_meta($term->term_id, 'is_running_category', true) !== '1') {
+            $normal_cats[] = $term->slug;
+        }
+    }
+
     // Check if it's the specific product category page
-    if (strpos($product_categories, 'Dodatki') !== false or strpos($product_categories, 'Koszulki') !== false or strpos($product_categories, 'Bluzy') !== false or strpos($product_categories, 'Akcesoria') !== false): ?>
+    if (has_term($normal_cats, 'product_cat', $product->get_id())): ?>
+        <?php // if (strpos($product_categories, 'Dodatki') !== false or strpos($product_categories, 'Koszulki') !== false or strpos($product_categories, 'Bluzy') !== false or strpos($product_categories, 'Akcesoria') !== false): 
+        ?>
         <div id="primary" class="content-area primary">
             <section class="ast-single-entry-banner" data-post-type="page" data-banner-layout="layout-2">
 
                 <div class="ast-container">
-                    <h1 class="entry-title" itemprop="headline">Sklep z dodatkami</h1>
+                    <h1 class="entry-title" itemprop="headline"><?php esc_html_e('Sklep z dodatkami', 'woocommerce'); ?></h1>
                     <div class="ast-breadcrumbs-wrapper">
                         <div class="ast-breadcrumbs-inner">
                             <nav role="navigation" aria-label="Okruszki" class="breadcrumb-trail breadcrumbs">
                                 <div class="ast-breadcrumbs">
                                     <ul class="trail-items">
-                                        <li class="trail-item trail-begin"><a href="/" rel="home"><span>Strona główna</span></a></li>
-                                        <li class="trail-item trail-middle"><a href="/sklep-dodatki/"><span>Sklep z dodatkami</span></a></li>
+                                        <li class="trail-item trail-begin"><a href="/" rel="home"><span><?php esc_html_e('Strona główna', 'woocommerce'); ?></span></a></li>
+                                        <li class="trail-item trail-middle"><a href="/sklep-dodatki/"><span><?php esc_html_e('Sklep z dodatkami', 'woocommerce'); ?></span></a></li>
                                         <li class="trail-item trail-end"><span><span><?php echo esc_html($product->get_name()); ?></span></span></li>
                                     </ul>
                                 </div>
