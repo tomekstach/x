@@ -781,8 +781,12 @@ add_filter('woocommerce_add_to_cart_redirect', function ($url) {
 
 add_action('template_redirect', function () {
     // Sprawdzenie, czy jesteśmy na stronie kategorii, która ma standardowy layout
+    if (!is_product_category()) {
+        return;
+    }
+
     $product_cat = get_queried_object();
-    if ($product_cat && get_term_meta($product_cat->term_id, 'is_running_category', true) !== '1') {
+    if ($product_cat && get_term_meta($product_cat->ID, 'is_running_category', true) !== '1') {
         // if (is_product_category('dodatki') or is_product_category('koszulki') or is_product_category('bluzy') or is_product_category('akcesoria')) {
         // ID strony zbudowanej w edytorze bloków
         $page_id = 7611; // <-- wstaw ID swojej strony blokowej Getwid
@@ -1216,14 +1220,14 @@ function custom_woocommerce_before_main_content()
             <section class="ast-single-entry-banner" data-post-type="page" data-banner-layout="layout-2">
 
                 <div class="ast-container">
-                    <h1 class="entry-title" itemprop="headline"><?php esc_html_e('Sklep z dodatkami', 'woocommerce'); ?></h1>
+                    <h1 class="entry-title" itemprop="headline"><?php esc_html_e('Sklep z dodatkami', 'xrun'); ?></h1>
                     <div class="ast-breadcrumbs-wrapper">
                         <div class="ast-breadcrumbs-inner">
                             <nav role="navigation" aria-label="Okruszki" class="breadcrumb-trail breadcrumbs">
                                 <div class="ast-breadcrumbs">
                                     <ul class="trail-items">
-                                        <li class="trail-item trail-begin"><a href="/" rel="home"><span><?php esc_html_e('Strona główna', 'woocommerce'); ?></span></a></li>
-                                        <li class="trail-item trail-middle"><a href="/sklep-dodatki/"><span><?php esc_html_e('Sklep z dodatkami', 'woocommerce'); ?></span></a></li>
+                                        <li class="trail-item trail-begin"><a href="/" rel="home"><span><?php esc_html_e('Home', 'woocommerce'); ?></span></a></li>
+                                        <li class="trail-item trail-middle"><a href="/sklep-dodatki/"><span><?php esc_html_e('Sklep z dodatkami', 'xrun'); ?></span></a></li>
                                         <li class="trail-item trail-end"><span><span><?php echo esc_html($product->get_name()); ?></span></span></li>
                                     </ul>
                                 </div>
