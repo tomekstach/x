@@ -820,6 +820,7 @@ add_action('template_redirect', function () {
 
             // ID Twojej strony-blokowego szablonu
             $page_id = 7613; // <-- PODSTAW ID
+            // $page_id = 12125;
             // $page_id = 4021;
 
             remove_action('woocommerce_after_single_product_summary', 'woocommerce_output_product_data_tabs', 10);
@@ -834,6 +835,16 @@ add_action('template_redirect', function () {
                     echo '</div>';
                 }
             }, 1);
+
+            // Usuń standardową galerię WooCommerce i inne elementy, które nie są potrzebne w blokowej stronie
+            // Astra renders title/price/excerpt/add-to-cart in one callback, so remove_action() has no effect - filter its structure instead
+            add_filter('astra_woo_single_product_structure', function ($structure) {
+                if (!is_array($structure)) {
+                    return $structure;
+                }
+                return array_values(array_diff($structure, ['title', 'price', 'short_desc', 'add_cart']));
+            });
+            remove_action('woocommerce_before_single_product_summary', 'woocommerce_show_product_images', 20);
         }
     }
 });
@@ -1198,6 +1209,75 @@ function xrun_add_kids_cart_items($cart_item_key, $product_id, $quantity, $varia
     remove_filter('wapf/skip_cart_validation', '__return_true');
 }
 add_action('woocommerce_add_to_cart', 'xrun_add_kids_cart_items', 20, 6);
+
+/**
+ * 
+ */
+add_filter('woocommerce_checkout_fields', function ($fields) {
+    if (!function_exists('WC') || !WC()->cart) return $fields;
+
+
+    // Wariant produktu "kids", który oznacza dystans dla dzieci
+    $kids  = false;
+    // Wariant produktu "accesory", który oznacza akcesoria (inna kategoria niż bieg)
+    $accesory = false;
+    // Wariant produktu "bieg", który oznacza dystans dla dorosłych
+    $bieg = false;
+
+
+    foreach (WC()->cart->get_cart() as $item) {
+        // Produkt spoza kategorii 'bieg' to akcesoria
+        if (!has_term('bieg', 'product_cat', (int) $item['product_id'])) {
+            $accesory = true;
+            continue;
+        }
+        $attrs = $item['variation'] ?? [];
+        $val = $attrs['attribute_pa_dystans'] ?? ($attrs['attribute_dystans'] ?? '');
+        if (strtolower($val) === 'kids') {
+            $kids = true;
+        } else {
+            $bieg = true;
+        }
+    }
+
+
+    // Pole opiekuna tylko gdy w koszyku są biegi dla dzieci ale nie ma biegów dla dorosłych - mogą być biegi dla dzieci i akcesoria
+    if ($kids && !$bieg) {
+        foreach (['billing', 'shipping', 'order', 'account'] as $section) {
+            unset($fields[$section]['h_dane_zawodnika']);
+            unset($fields[$section]['billing_first_name']);
+            unset($fields[$section]['billing_last_name']);
+            unset($fields[$section]['billing_phone']);
+        }
+    } else {
+        foreach (['billing', 'shipping', 'order', 'account'] as $section) {
+            unset($fields[$section]['billing_meal_opiekun']);
+            unset($fields[$section]['h_dane_opiekuna']);
+            unset($fields[$section]['h_dane_opiekuna_f']);
+            unset($fields[$section]['billing_imie_opiekuna']);
+            unset($fields[$section]['billing_nazwisko_opiekuna']);
+            unset($fields[$section]['billing_tel_opiekuna']);
+        }
+    }
+
+    if ($kids) {
+        foreach (['billing', 'shipping', 'order', 'account'] as $section) {
+            // $fields[$section]['billing_acceptance_kids']['required'] = true;
+        }
+    } else {
+        foreach (['billing', 'shipping', 'order', 'account'] as $section) {
+            unset($fields[$section]['billing_acceptance_kids']);
+        }
+    }
+
+    if ($accesory && !$kids && !$bieg) {
+        foreach (['billing', 'shipping', 'order', 'account'] as $section) {
+            unset($fields[$section]['h_dane_zawodnika']);
+        }
+    }
+
+    return $fields;
+}, 9999);
 
 // Add your custom action
 function custom_woocommerce_before_main_content()
