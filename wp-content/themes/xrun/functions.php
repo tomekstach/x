@@ -597,6 +597,13 @@ function custom_wc_get_cart_url_filter($url)
         return $cart_page_id > 0 ? get_permalink($cart_page_id) : $url;
     }
 
+    // Koszyk z samymi produktami ze sklepu (bez biegów) to zwykła strona koszyka; z biegami - zamówienie (przekierowywane na zapisy)
+    if (function_exists('xrun_shop_cart_has_runs') && WC()->cart && !WC()->cart->is_empty() && !xrun_shop_cart_has_runs()) {
+        $cart_page_id = wc_get_page_id('cart');
+
+        return $cart_page_id > 0 ? get_permalink($cart_page_id) : $url;
+    }
+
     return custom_wc_get_cart_url();
 }
 add_filter('woocommerce_get_cart_url', 'custom_wc_get_cart_url_filter', 100);
@@ -752,32 +759,26 @@ function wpml_url_by_slug(string $slug, string $post_type): ?string
 // }, 10, 2 );
 
 /**
- * Wyłączenie direct checkout i powrót do standardowego działania WooCommerce
- * dla wybranych kategorii (wraz z podkategoriami).
+ * Wyłączenie direct checkout dla produktów ze sklepu (spoza kategorii biegów): po dodaniu do koszyka zostajemy na stronie produktu
+ * (WooCommerce pokazuje komunikat z linkiem do koszyka). Biegi są dodawane przez stronę zapisów, więc ich to nie dotyczy.
+ * Przejście od razu do koszyka: add_filter('xrun_shop_add_to_cart_redirect', fn () => 'cart');
  */
-
 add_filter('woocommerce_add_to_cart_redirect', function ($url) {
+    $product_id = isset($_REQUEST['add-to-cart']) ? absint($_REQUEST['add-to-cart']) : 0;
+    $product_id = (int) wp_get_post_parent_id($product_id) ?: $product_id;
 
-    // Kategorie działające standardowo (slug-i)
-    // $normal_cats = array('dodatki', 'Dodatki', 'koszulki', 'Koszulki', 'bluzy', 'Bluzy', 'akcesoria', 'Akcesoria'); // <-- wstaw swoje kategorie, możesz dodać więcej
-    // Pobierz slug-i kategorii, które mają działać standardowo (czyli mają ustawione pole ACF is_runnig_category na false)
-    $normal_cats = [];
-    $terms = get_terms(['taxonomy' => 'product_cat', 'hide_empty' => false]);
-    foreach ($terms as $term) {
-        if (get_term_meta($term->term_id, 'is_running_category', true) !== '1') {
-            $normal_cats[] = $term->slug;
-        }
+    if (!$product_id || (function_exists('xrun_zapisy_is_run_product') && xrun_zapisy_is_run_product($product_id))) {
+        return $url;
     }
 
-    // Sprawdzenie produktów w koszyku
-    foreach (WC()->cart->get_cart() as $cart_item_key => $cart_item) {
-        if (has_term($normal_cats, 'product_cat', $cart_item['product_id'])) {
-            return wc_get_cart_url(); // standardowy koszyk zamiast direct checkout
-        }
+    if (apply_filters('xrun_shop_add_to_cart_redirect', 'product') === 'cart') {
+        $cart_page_id = wc_get_page_id('cart');
+
+        return $cart_page_id > 0 ? get_permalink($cart_page_id) : $url;
     }
 
-    return $url; // dla innych produktów direct checkout zostaje
-});
+    return false;
+}, 200);
 
 add_action('template_redirect', function () {
     // Sprawdzenie, czy jesteśmy na stronie kategorii, która ma standardowy layout
@@ -1373,3 +1374,9 @@ function custom_woocommerce_before_main_content()
                         <?php endif;
                 }
                 add_action('woocommerce_before_main_content', 'custom_woocommerce_before_main_content');
+
+// Zapisy na jednej stronie (wybór biegu i dystansu, dane zawodnika, płatność)
+require_once get_stylesheet_directory() . '/inc/zapisy.php';
+
+// Koszyk i zamówienie produktów ze sklepu w stylistyce Zapisów
+require_once get_stylesheet_directory() . '/inc/sklep.php';

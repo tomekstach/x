@@ -1,0 +1,1050 @@
+/* Koszyk i zamówienie produktów ze sklepu - ta sama stylistyka co strona Zapisów (zapisy.css) */
+
+body.xrun-shop {
+	--xz-ink: #2b1c4a;
+	--xz-ink-soft: #4a3a6b;
+	--xz-accent: #fab132;
+	--xz-accent-dark: #c98a12;
+	--xz-cream: #fffaf0;
+	--xz-line: #e6e1ee;
+	--xz-muted: #7b7390;
+	--xz-cta: #f4472a;
+	--xz-radius: 14px;
+}
+
+.xrun-shop .entry-content > .woocommerce {
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 32px 16px 48px;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .entry-content > .woocommerce * {
+	box-sizing: border-box;
+}
+
+.xrun-shop .woocommerce h2,
+.xrun-shop .woocommerce h3 {
+	font-style: italic;
+	color: var(--xz-ink);
+}
+
+/* Komunikaty */
+.xrun-shop .woocommerce-info,
+.xrun-shop .woocommerce-message {
+	background: var(--xz-cream);
+	border: 0;
+	border-left: 4px solid var(--xz-accent);
+	border-radius: 10px;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .woocommerce-error {
+	border-radius: 10px;
+}
+
+/* Przyciski: główny (żółty jak numer kroku) i drugorzędny (obrys) */
+.xrun-shop .woocommerce .button,
+.xrun-shop .woocommerce button.button,
+.xrun-shop .woocommerce a.button {
+	border-radius: 8px;
+	font: 700 13px/1 'Roboto', sans-serif;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	padding: 14px 20px;
+}
+
+/* ===== Koszyk ===== */
+.xrun-shop.woocommerce-cart .entry-content > .woocommerce {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 450px;
+	gap: 0 32px;
+	align-items: start;
+}
+
+.xrun-shop.woocommerce-cart .woocommerce-notices-wrapper {
+	grid-column: 1 / -1;
+}
+
+.xrun-shop.woocommerce-cart .woocommerce-cart-form {
+	grid-column: 1;
+	min-width: 0;
+}
+
+.xrun-shop.woocommerce-cart .cart-collaterals {
+	grid-column: 2;
+	width: 100% !important;
+	float: none !important;
+	margin: 0;
+	position: sticky;
+	top: 100px;
+}
+
+.xrun-shop table.shop_table.cart {
+	border: 2px solid var(--xz-accent);
+	border-radius: var(--xz-radius);
+	border-collapse: separate;
+	border-spacing: 0;
+	overflow: hidden;
+	background: #fff;
+	margin: 0;
+}
+
+.xrun-shop table.cart thead th {
+	background: var(--xz-cream);
+	border: 0;
+	border-bottom: 1px solid rgba(250, 177, 50, 0.45);
+	font: 800 14px/1.2 'Saira Condensed', sans-serif;
+	font-style: italic;
+	text-transform: uppercase;
+	color: var(--xz-ink);
+	padding: 14px 12px;
+}
+
+.xrun-shop table.cart td {
+	border: 0;
+	border-top: 1px solid var(--xz-line);
+	padding: 14px 12px;
+	vertical-align: middle;
+	color: var(--xz-ink);
+}
+
+.xrun-shop table.cart tbody tr:first-child td {
+	border-top: 0;
+}
+
+/* Produkty sprzedawane pojedynczo nie mają ilości */
+.xrun-shop table.cart th.product-quantity,
+.xrun-shop table.cart td.product-quantity {
+	display: none;
+}
+
+.xrun-shop table.cart td.product-thumbnail img {
+	width: 72px;
+	height: 72px;
+	object-fit: cover;
+	border-radius: 10px;
+}
+
+.xrun-shop table.cart td.product-name {
+	line-height: 1.15;
+}
+
+.xrun-shop table.cart td.product-name a {
+	color: var(--xz-ink);
+	font: 800 18px/1.15 'Saira Condensed', sans-serif;
+	font-style: italic;
+	text-transform: uppercase;
+	text-decoration: none;
+}
+
+.xrun-shop table.cart td.product-name a:hover {
+	color: var(--xz-accent-dark);
+}
+
+.xrun-shop table.cart td.product-price del,
+.xrun-shop table.cart td.product-price del .amount {
+	color: var(--xz-muted);
+	font-size: 13px;
+}
+
+.xrun-shop table.cart td.product-price ins,
+.xrun-shop table.cart td.product-subtotal {
+	font-weight: 700;
+	text-decoration: none;
+}
+
+.xrun-shop table.cart a.remove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	border: 1px solid var(--xz-line);
+	border-radius: 50%;
+	color: var(--xz-ink) !important;
+	background: #fff;
+	font-size: 16px;
+	line-height: 1;
+}
+
+.xrun-shop table.cart a.remove:hover {
+	background: var(--xz-ink);
+	color: #fff !important;
+}
+
+.xrun-shop table.cart td.actions {
+	background: var(--xz-cream);
+	border-top: 1px solid rgba(250, 177, 50, 0.45);
+	padding: 14px 12px;
+}
+
+.xrun-shop table.cart td.actions::after {
+	content: '';
+	display: table;
+	clear: both;
+}
+
+.xrun-shop table.cart td.actions .coupon {
+	float: left;
+}
+
+.xrun-shop table.cart td.actions button[name='update_cart'] {
+	float: right;
+}
+
+.xrun-shop table.cart td.actions .coupon {
+	display: inline-flex;
+	gap: 8px;
+	align-items: center;
+}
+
+.xrun-shop table.cart td.actions input#coupon_code {
+	width: 190px;
+	height: 44px;
+	border: 1px solid var(--xz-line);
+	border-radius: 8px;
+	background: #fff;
+	padding: 0 12px;
+}
+
+.xrun-shop table.cart td.actions .button {
+	background: #fff;
+	color: var(--xz-ink);
+	border: 2px solid var(--xz-ink);
+	padding: 12px 18px;
+}
+
+.xrun-shop table.cart td.actions .button:hover:not(:disabled) {
+	background: var(--xz-ink);
+	color: #fff;
+}
+
+.xrun-shop table.cart td.actions .button:disabled,
+.xrun-shop table.cart td.actions .button[aria-disabled='true'] {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+/* Podsumowanie koszyka: ciemny panel jak w Zapisach */
+.xrun-shop .cart_totals,
+.xrun-shop .wpmc-step-review {
+	background: var(--xz-ink);
+	color: #fff;
+	border-radius: 16px;
+	padding: 22px 22px 24px;
+}
+
+.xrun-shop .cart_totals {
+	width: 100% !important;
+	float: none !important;
+	border: 0 !important;
+	padding: 22px 22px 24px !important;
+}
+
+.xrun-shop .cart_totals h2,
+.xrun-shop .wpmc-step-review h3,
+.xrun-shop.woocommerce-cart .cart-collaterals .cart_totals h2 {
+	color: #fff;
+	margin: 0 0 14px;
+	padding: 0 !important;
+	background: transparent !important;
+	border: 0 !important;
+	font-size: 26px;
+}
+
+.xrun-shop .cart_totals table.shop_table,
+.xrun-shop .wpmc-step-review table.shop_table {
+	background: transparent;
+	border: 0;
+	margin: 0 0 16px;
+	width: 100% !important;
+	table-layout: auto;
+	color: #fff;
+}
+
+/* Sumy koszyka jako wiersze flex: nagłówek po lewej, kwota po prawej, wysyłka pod spodem */
+.xrun-shop .cart_totals table.shop_table,
+.xrun-shop .cart_totals table.shop_table tbody,
+.xrun-shop .cart_totals table.shop_table tfoot {
+	display: block;
+}
+
+.xrun-shop .cart_totals table.shop_table tr {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0 12px;
+	width: 100%;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.xrun-shop .cart_totals table.shop_table tr.order-total {
+	border-bottom: 0;
+}
+
+.xrun-shop .cart_totals table th,
+.xrun-shop .cart_totals table td,
+.xrun-shop .wpmc-step-review table th,
+.xrun-shop .wpmc-step-review table td {
+	background: transparent;
+	border: 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	color: #fff;
+	padding: 10px 0;
+	font-size: 13px;
+	vertical-align: top;
+	width: auto;
+}
+
+.xrun-shop .cart_totals table th,
+.xrun-shop .cart_totals table td {
+	border-bottom: 0;
+	width: auto !important;
+	display: block;
+}
+
+.xrun-shop .cart_totals table td,
+.xrun-shop .wpmc-step-review table td {
+	text-align: right;
+}
+
+.xrun-shop .cart_totals a,
+.xrun-shop .wpmc-step-review a {
+	color: var(--xz-accent);
+}
+
+.xrun-shop .cart_totals table.shop_table tr.woocommerce-shipping-totals {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+.xrun-shop .cart_totals .woocommerce-shipping-totals th,
+.xrun-shop .cart_totals .woocommerce-shipping-totals td,
+.xrun-shop .wpmc-step-review .woocommerce-shipping-totals th,
+.xrun-shop .wpmc-step-review .woocommerce-shipping-totals td {
+	display: block;
+	width: 100% !important;
+	text-align: left !important;
+}
+
+.xrun-shop #shipping_method {
+	list-style: none;
+	margin: 0 !important;
+	padding: 0 !important;
+	text-align: left;
+}
+
+.xrun-shop #shipping_method li {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 13px;
+	line-height: 1.35;
+	text-align: left;
+}
+
+.xrun-shop #shipping_method label,
+.xrun-shop #shipping_method .amount {
+	display: inline;
+	color: #fff;
+}
+
+.xrun-shop #shipping_method input {
+	margin-right: 6px;
+}
+
+.xrun-shop .cart_totals .order-total th,
+.xrun-shop .wpmc-step-review .order-total th {
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	font-size: 12px;
+	vertical-align: middle;
+	border-bottom: 0;
+}
+
+.xrun-shop .cart_totals .order-total td,
+.xrun-shop .wpmc-step-review .order-total td {
+	border-bottom: 0;
+	vertical-align: middle;
+}
+
+.xrun-shop .cart_totals .order-total .amount,
+.xrun-shop .wpmc-step-review .order-total .amount {
+	font: 800 34px/1 'Saira Condensed', sans-serif;
+	font-style: italic;
+	color: var(--xz-accent);
+}
+
+.xrun-shop .wc-proceed-to-checkout {
+	padding: 0;
+}
+
+.xrun-shop .wc-proceed-to-checkout a.checkout-button,
+.xrun-shop #place_order {
+	display: block;
+	width: 100%;
+	float: none;
+	margin: 0;
+	padding: 15px 18px;
+	background: var(--xz-cta);
+	color: #fff;
+	border: 0;
+	border-radius: 8px;
+	font: 700 14px/1 'Roboto', sans-serif;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	text-align: center;
+}
+
+.xrun-shop .wc-proceed-to-checkout a.checkout-button:hover,
+.xrun-shop #place_order:hover {
+	filter: brightness(1.08);
+}
+
+/* ===== Zamówienie (Multi-Step Checkout) ===== */
+.xrun-shop .wpmc-tabs-wrapper {
+	margin-bottom: 28px;
+}
+
+.xrun-shop .wpmc-tabs-wrapper .wpmc-tabs-list {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	max-width: 900px;
+	margin: 0 auto;
+	padding: 0;
+	list-style: none;
+	border: 0;
+	background: transparent !important;
+}
+
+.xrun-shop .wpmc-tabs-list .wpmc-tab-item {
+	position: relative;
+	flex: 1;
+	float: none;
+	width: auto;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	text-align: center;
+}
+
+.xrun-shop .wpmc-tabs-list .wpmc-tab-item::before {
+	display: none;
+}
+
+.xrun-shop .wpmc-tabs-list .wpmc-tab-item:not(:last-child)::after {
+	content: '';
+	position: absolute;
+	right: -15px;
+	top: 8px;
+	width: 31px;
+	height: 31px;
+	background: url('/wp-content/uploads/2024/11/checkout-separator.png') center / contain no-repeat;
+}
+
+.xrun-shop .wpmc-tabs-wrapper .wpmc-tab-number {
+	position: static;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 46px;
+	height: 46px;
+	margin: 0;
+	border: 2px solid var(--xz-line) !important;
+	border-radius: 10px;
+	background: #fff;
+	color: var(--xz-ink);
+	font: 700 20px/1 'Roboto', sans-serif;
+}
+
+/* Pomarańczowy jest tylko aktualny krok (jak na stronie Zapisów) */
+.xrun-shop .wpmc-tabs-wrapper .wpmc-tab-item.current .wpmc-tab-number {
+	background: var(--xz-accent);
+	border-color: var(--xz-accent) !important;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .wpmc-tabs-wrapper .wpmc-tab-text {
+	color: #222;
+	font-size: 16px;
+	letter-spacing: 0;
+	text-transform: uppercase;
+	padding: 0;
+	margin: 0;
+}
+
+.xrun-shop .wpmc-tabs-wrapper .wpmc-tab-item.current .wpmc-tab-text {
+	font-weight: 700;
+}
+
+/* Karty z formularzami */
+.xrun-shop .wpmc-step-login .woocommerce-form-login,
+.xrun-shop .wpmc-step-billing {
+	background: #fff;
+	border: 1px solid var(--xz-line);
+	border-radius: var(--xz-radius);
+	padding: 20px 22px 8px;
+}
+
+.xrun-shop .wpmc-step-billing .woocommerce-billing-fields > h3 {
+	margin: 0 0 16px;
+	font-size: 26px;
+}
+
+.xrun-shop .woocommerce-billing-fields__field-wrapper {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 20px;
+}
+
+.xrun-shop .woocommerce-billing-fields__field-wrapper .form-row {
+	float: none;
+	width: auto;
+	margin: 0 0 14px;
+	padding: 0;
+}
+
+.xrun-shop .woocommerce-billing-fields__field-wrapper .form-row-wide,
+.xrun-shop .woocommerce-billing-fields__field-wrapper .thwcfe-html-field-wrapper,
+.xrun-shop .woocommerce-billing-fields__field-wrapper .acceptance,
+.xrun-shop .woocommerce-billing-fields__field-wrapper .form-row:has(textarea) {
+	grid-column: 1 / -1;
+}
+
+.xrun-shop .woocommerce form .form-row label,
+.xrun-shop .woocommerce-form-login label {
+	color: var(--xz-ink);
+	font-size: 12px;
+	font-weight: 500;
+	margin-bottom: 4px;
+}
+
+.xrun-shop .woocommerce form .form-row input.input-text,
+.xrun-shop .woocommerce form .form-row select,
+.xrun-shop .woocommerce form .form-row textarea,
+.xrun-shop .woocommerce-form-login input.input-text,
+.xrun-shop .select2-container .select2-selection--single {
+	width: 100%;
+	min-height: 40px;
+	border: 1px solid var(--xz-line);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .woocommerce form .form-row input.input-text:focus,
+.xrun-shop .woocommerce form .form-row textarea:focus {
+	border-color: var(--xz-ink);
+}
+
+/* Błędy walidacji: czerwona obwódka pola i komunikat w tym samym kolorze */
+.xrun-shop .woocommerce form .form-row.woocommerce-invalid input.input-text,
+.xrun-shop .woocommerce form .form-row.woocommerce-invalid select,
+.xrun-shop .woocommerce form .form-row.woocommerce-invalid textarea {
+	border-color: #c0392b !important;
+}
+
+/* Komunikaty pod polem pokazuje Checkout Field Editor Pro (tłumaczone w jego ustawieniach) - wbudowany komunikat WooCommerce ukrywamy */
+.xrun-shop .checkout-inline-error-message {
+	display: none !important;
+}
+
+.xrun-shop .thwcfe-required-error {
+	display: block;
+	margin: 4px 0 0;
+	color: #c0392b !important;
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+/* Lista rozwijana (Kraj / region, select2): jak pozostałe pola - biała, jasna cienka obwódka, ciemna przy fokusie */
+.xrun-shop .woocommerce form .form-row .select2-container .select2-selection--single,
+.xrun-shop .woocommerce form .form-row .select2-container--default .select2-selection--single {
+	height: 40px;
+	min-height: 40px;
+	background: #fff !important;
+	border: 1px solid var(--xz-line) !important;
+	border-radius: 8px;
+	box-shadow: none;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .woocommerce form .form-row .select2-container--focus .select2-selection--single,
+.xrun-shop .woocommerce form .form-row .select2-container--open .select2-selection--single {
+	border-color: var(--xz-ink) !important;
+}
+
+.xrun-shop .woocommerce form .form-row.woocommerce-invalid .select2-container .select2-selection--single {
+	border-color: #c0392b !important;
+}
+
+.xrun-shop .select2-selection--single .select2-selection__rendered {
+	line-height: 38px !important;
+	padding: 0 12px !important;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .select2-selection--single .select2-selection__arrow {
+	height: 38px !important;
+}
+
+/* Rozwinięta lista trafia na koniec <body>, więc styl dotyczy wszystkich list select2 na tych stronach */
+body.xrun-shop .select2-dropdown {
+	border: 1px solid var(--xz-ink);
+	border-radius: 8px;
+	overflow: hidden;
+}
+
+body.xrun-shop .select2-search--dropdown .select2-search__field {
+	border: 1px solid var(--xz-line);
+	border-radius: 6px;
+	padding: 6px 10px;
+}
+
+body.xrun-shop .select2-container--default .select2-results__option--highlighted[aria-selected],
+body.xrun-shop .select2-container--default .select2-results__option--highlighted[data-selected] {
+	background: var(--xz-ink);
+	color: #fff;
+}
+
+.xrun-shop .woocommerce form .form-row.acceptance label,
+.xrun-shop .woocommerce form .form-row .checkbox {
+	font-size: 13px;
+}
+
+.xrun-shop .thwcfe-html-field-wrapper p {
+	font-size: 12px;
+	color: var(--xz-muted);
+	max-height: 110px;
+	overflow: auto;
+}
+
+/* Przyciski kroków */
+.xrun-shop .wpmc-nav-wrapper {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 24px;
+}
+
+.xrun-shop .wpmc-nav-wrapper .button {
+	float: none;
+	margin: 0;
+}
+
+.xrun-shop #wpmc-next,
+.xrun-shop #wpmc-skip-login {
+	background: var(--xz-accent);
+	color: var(--xz-ink);
+	border: 2px solid var(--xz-accent);
+}
+
+.xrun-shop #wpmc-prev,
+.xrun-shop #wpmc-back-to-cart {
+	background: #fff;
+	color: var(--xz-ink);
+	border: 2px solid var(--xz-ink);
+}
+
+.xrun-shop #wpmc-next:hover,
+.xrun-shop #wpmc-skip-login:hover {
+	filter: brightness(1.05);
+}
+
+.xrun-shop #wpmc-prev:hover,
+.xrun-shop #wpmc-back-to-cart:hover {
+	background: var(--xz-ink);
+	color: #fff;
+}
+
+/* Ostatni krok: zamówienie i płatność w ciemnym panelu (szerszy i wyśrodkowany) */
+.xrun-shop .wpmc-step-review {
+	width: 100%;
+	max-width: 780px;
+	margin-left: auto;
+	margin-right: auto;
+}
+
+.xrun-shop .wpmc-step-review #order_review {
+	padding: 0;
+	width: 100%;
+	float: none;
+}
+
+.xrun-shop .wpmc-step-review #payment {
+	background: transparent;
+	border: 0;
+	padding: 0;
+}
+
+.xrun-shop .wpmc-step-review #payment h3,
+.xrun-shop .wpmc-step-review #payment_heading {
+	margin-top: 8px;
+}
+
+.xrun-shop .wpmc-step-review #payment ul.payment_methods {
+	list-style: none;
+	margin: 0 0 14px;
+	padding: 0;
+	border: 0;
+}
+
+.xrun-shop .wpmc-step-review #payment .wc_payment_method {
+	margin: 0 0 8px;
+	padding: 10px 12px;
+	background: rgba(255, 255, 255, 0.1);
+	border-radius: 8px;
+	font-size: 13px;
+}
+
+.xrun-shop .wpmc-step-review #payment .wc_payment_method > label {
+	display: inline;
+	color: #fff;
+	cursor: pointer;
+}
+
+.xrun-shop .wpmc-step-review #payment .wc_payment_method > label img {
+	max-height: 18px;
+	width: auto;
+	margin-left: 8px;
+	vertical-align: middle;
+}
+
+.xrun-shop .wpmc-step-review #payment div.payment_box {
+	background: #fff;
+	color: var(--xz-ink);
+	border-radius: 8px;
+	margin: 10px 0 0;
+	padding: 10px 12px;
+	font-size: 12px;
+}
+
+.xrun-shop .wpmc-step-review #payment div.payment_box::before {
+	display: none;
+}
+
+.xrun-shop .wpmc-step-review #payment div.payment_box label,
+.xrun-shop .wpmc-step-review #payment div.payment_box p {
+	color: var(--xz-ink);
+}
+
+.xrun-shop .wpmc-step-review .tpay-pbl-container {
+	max-height: 320px;
+	overflow-y: auto;
+}
+
+.xrun-shop .wpmc-step-review .woocommerce-terms-and-conditions-wrapper,
+.xrun-shop .wpmc-step-review .woocommerce-privacy-policy-text {
+	color: #d4cde6;
+	font-size: 11px;
+}
+
+/* Etykiety pól wyboru (np. zgoda na newsletter) w ciemnym panelu - białe; reguła musi być mocniejsza niż ogólna dla etykiet formularza */
+.xrun-shop .woocommerce form .wpmc-step-review .form-row label,
+.xrun-shop .woocommerce form .wpmc-step-review .form-row .checkbox,
+.xrun-shop .wpmc-step-review .form-row label,
+.xrun-shop .wpmc-step-review .form-row .checkbox {
+	color: #fff !important;
+	font-size: 12px;
+}
+
+/* Krok z podsumowaniem zamówienia: Astra zwęża #order_review i pływa, tabela produktów jest zagnieżdżona w tabeli sum */
+.xrun-shop .wpmc-step-review #order_review,
+.xrun-shop .wpmc-step-review #payment,
+.xrun-shop .wpmc-step-review .place-order {
+	float: none !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.xrun-shop .wpmc-step-review #payment ul.payment_methods,
+.xrun-shop .wpmc-step-review #payment .wc_payment_method,
+.xrun-shop .wpmc-step-review #payment div.payment_box {
+	width: 100% !important;
+	float: none !important;
+}
+
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tbody > tr > td {
+	padding: 0;
+	border: 0;
+}
+
+.xrun-shop .wpmc-step-review table.cart {
+	border: 0;
+	border-radius: 0;
+	background: transparent;
+	margin: 0;
+	width: 100% !important;
+}
+
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table,
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot,
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot > tr {
+	background: transparent;
+}
+
+.xrun-shop .wpmc-step-review table.cart thead {
+	display: none;
+}
+
+.xrun-shop .wpmc-step-review table.cart td {
+	color: #fff;
+	padding: 10px 0;
+	border: 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+	vertical-align: middle;
+}
+
+.xrun-shop .wpmc-step-review table.cart td.product-name {
+	text-align: left;
+	font: 700 14px/1.3 'Roboto', sans-serif;
+	padding-left: 8px;
+}
+
+.xrun-shop .wpmc-step-review table.cart td.product-remove {
+	width: 44px;
+	padding-right: 8px;
+	text-align: left;
+}
+
+.xrun-shop .wpmc-step-review table.cart td.product-price {
+	display: none;
+}
+
+/* Pozycje: usuwanie po lewej, nazwa rozciągnięta, cena do prawej krawędzi, jedna równa linia pod całym wierszem */
+.xrun-shop .wpmc-step-review table.cart,
+.xrun-shop .wpmc-step-review table.cart > tbody {
+	display: block;
+	width: 100%;
+}
+
+.xrun-shop .wpmc-step-review table.cart tr.cart_item {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	width: 100%;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.xrun-shop .wpmc-step-review table.cart tr.cart_item td {
+	display: block;
+	border: 0;
+	padding: 12px 0;
+	width: auto;
+}
+
+.xrun-shop .wpmc-step-review table.cart tr.cart_item td.product-name {
+	flex: 1 1 auto;
+	padding-left: 0;
+}
+
+.xrun-shop .wpmc-step-review table.cart tr.cart_item td.product-remove {
+	flex: 0 0 auto;
+	width: auto;
+	padding-right: 0;
+}
+
+.xrun-shop .wpmc-step-review table.cart tr.cart_item td.product-subtotal {
+	flex: 0 0 auto;
+	margin-left: auto;
+	text-align: right;
+	white-space: nowrap;
+}
+
+.xrun-shop .wpmc-step-review table.cart tr.cart_item td.product-price {
+	display: none !important;
+}
+
+/* Zewnętrzna tabela sum trzyma produkty w jednej komórce - rozciągamy ją na całą szerokość panelu */
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tbody > tr,
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tbody > tr > td {
+	display: block;
+	width: 100%;
+}
+
+/* Kupon rabatowy wewnątrz panelu (przenoszony skryptem sklep.js) */
+.xrun-shop .wpmc-step-review #checkout_coupon {
+	display: block;
+	float: none;
+	width: 100%;
+	max-width: none;
+	margin: 0 0 18px;
+	padding-bottom: 18px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon .woocommerce-form-coupon-toggle {
+	display: none;
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon form.checkout_coupon {
+	display: flex !important;
+	gap: 8px;
+	align-items: center;
+	width: 100% !important;
+	max-width: none !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	border: 0 !important;
+	background: transparent !important;
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon form.checkout_coupon p {
+	float: none !important;
+	width: auto !important;
+	height: auto !important;
+	min-height: 0 !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon form.checkout_coupon p.form-row-first {
+	flex: 1 1 0;
+	min-width: 0;
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon input#coupon_code {
+	display: block;
+	width: 100%;
+	height: 44px;
+	border: 1px solid var(--xz-line);
+	border-radius: 8px;
+	background: #fff;
+	padding: 0 12px;
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon form.checkout_coupon .button {
+	background: transparent;
+	color: #fff;
+	border: 2px solid #fff;
+	padding: 12px 18px;
+	white-space: nowrap;
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon form.checkout_coupon .button:hover {
+	background: #fff;
+	color: var(--xz-ink);
+}
+
+.xrun-shop .wpmc-step-review #checkout_coupon .clear {
+	display: none;
+}
+
+.xrun-shop .wpmc-step-review table.cart a.remove {
+	width: 26px;
+	height: 26px;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	background: transparent;
+	color: #fff !important;
+	font-size: 15px;
+}
+
+.xrun-shop .wpmc-step-review .woocommerce-checkout-review-order-table tfoot th {
+	text-align: left;
+}
+
+.xrun-shop .wpmc-step-review .woocommerce-checkout-review-order-table tfoot tr.woocommerce-shipping-totals td {
+	text-align: left;
+}
+
+/* Sumy (kwota, wysyłka, łącznie) jako wiersze flex - tak samo jak w koszyku */
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table,
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tbody,
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot {
+	display: block;
+}
+
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot > tr {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: 0 12px;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot > tr > th,
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot > tr > td {
+	display: block;
+	width: auto !important;
+	border-bottom: 0;
+}
+
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot > tr.order-total {
+	border-bottom: 0;
+}
+
+.xrun-shop .wpmc-step-review table.woocommerce-checkout-review-order-table > tfoot > tr.woocommerce-shipping-totals {
+	flex-direction: column;
+	align-items: stretch;
+}
+
+/* Krok logowania: przyciski w stylu motywu */
+.xrun-shop .wpmc-tabs-wrapper {
+	background: transparent !important;
+	padding: 0;
+}
+
+.xrun-shop .woocommerce-form-login .button {
+	background: var(--xz-ink);
+	color: #fff;
+	border: 0;
+}
+
+.xrun-shop .woocommerce-form-login .lost_password a {
+	color: var(--xz-accent-dark);
+}
+
+.xrun-shop .woocommerce-form-login > p:first-child {
+	font-size: 14px;
+	color: var(--xz-ink-soft);
+}
+
+@media (max-width: 1100px) {
+	.xrun-shop.woocommerce-cart .entry-content > .woocommerce {
+		grid-template-columns: 1fr;
+	}
+
+	.xrun-shop.woocommerce-cart .cart-collaterals {
+		grid-column: 1;
+		margin-top: 24px;
+		position: static;
+	}
+}
+
+@media (max-width: 980px) {}
+
+@media (max-width: 600px) {
+	.xrun-shop .woocommerce-billing-fields__field-wrapper {
+		grid-template-columns: 1fr;
+	}
+
+	.xrun-shop .wpmc-tabs-wrapper .wpmc-tab-text {
+		font-size: 10px;
+	}
+
+	.xrun-shop .wpmc-tabs-list .wpmc-tab-item:not(:last-child)::after {
+		display: none;
+	}
+
+	.xrun-shop table.cart td.actions .coupon {
+		display: flex;
+		flex-wrap: wrap;
+		margin-bottom: 10px;
+	}
+
+	.xrun-shop table.cart td.actions input#coupon_code {
+		width: 100%;
+	}
+
+	.xrun-shop .wpmc-step-review {
+		max-width: none;
+	}
+}

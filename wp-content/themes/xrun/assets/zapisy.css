@@ -1,0 +1,1301 @@
+/* Zapisy na jednej stronie - wybór biegu i dystansu, dane zawodnika, podsumowanie i płatność */
+
+.xrun-zapisy {
+	--xz-ink: #2b1c4a;
+	--xz-ink-soft: #4a3a6b;
+	--xz-accent: #fab132;
+	--xz-accent-dark: #c98a12;
+	--xz-cream: #fffaf0;
+	--xz-line: #e6e1ee;
+	--xz-muted: #7b7390;
+	--xz-cta: #f4472a;
+	--xz-radius: 14px;
+	color: var(--xz-ink);
+	max-width: 1180px;
+	margin: 0 auto;
+	padding: 0 16px 48px;
+}
+
+.xrun-zapisy * {
+	box-sizing: border-box;
+}
+
+.xrun-zapisy [hidden] {
+	display: none !important;
+}
+
+/* Kroki */
+.xrun-zapisy__steps {
+	margin-bottom: 24px;
+}
+
+.xrun-zapisy__steps .checkout-step {
+	text-decoration: none;
+}
+
+.xrun-zapisy__steps .checkout-step button {
+	pointer-events: none;
+}
+
+/* Nieaktywny krok jest biały (z cienką obwódką), aktywny - pomarańczowy; zmienia się po kliknięciu w krok */
+.xrun-zapisy .xrun-zapisy__steps .checkout-step button {
+	background: #fff;
+	color: var(--xz-ink);
+	border: 2px solid var(--xz-line);
+	transition:
+		background-color 0.15s,
+		border-color 0.15s;
+}
+
+.xrun-zapisy .xrun-zapisy__steps .checkout-step.active button {
+	background: #f9b233;
+	border-color: #f9b233;
+	color: #232e2e;
+}
+
+.xrun-zapisy__intro {
+	text-align: center;
+	max-width: 640px;
+	margin: 0 auto 28px;
+	font-size: 14px;
+	color: var(--xz-ink-soft);
+	border-top: 1px solid var(--xz-line);
+	padding-top: 18px;
+}
+
+.xrun-zapisy__notice {
+	margin-bottom: 16px;
+}
+
+.xrun-zapisy__notices:empty {
+	display: none;
+}
+
+.xrun-zapisy__notices {
+	margin-bottom: 20px;
+}
+
+/* Układ: sekcje po lewej, podsumowanie po prawej */
+.xrun-zapisy__layout {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 450px;
+	gap: 32px;
+	align-items: start;
+}
+
+.xrun-section {
+	margin-bottom: 40px;
+}
+
+.xrun-section__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	margin-bottom: 18px;
+}
+
+.xrun-zapisy h2 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 0;
+	font-style: italic;
+	color: var(--xz-ink);
+}
+
+.xrun-section__num {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 30px;
+	height: 30px;
+	border-radius: 8px;
+	background: var(--xz-accent);
+	color: var(--xz-ink);
+	font:
+		700 15px/1 'Roboto',
+		sans-serif;
+	font-style: normal;
+	flex: none;
+}
+
+.xrun-section--billing .xrun-section__num {
+	background: #232c2b;
+	color: #fff;
+}
+
+.xrun-section__counter {
+	margin: 0;
+	font-size: 12px;
+	color: var(--xz-muted);
+}
+
+/* Karta biegu */
+.xrun-runs {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.xrun-run {
+	border: 2px solid var(--xz-accent);
+	border-radius: var(--xz-radius);
+	background: #fff;
+	overflow: hidden;
+	transition: background-color 0.15s;
+}
+
+.xrun-run.is-checked {
+	background: var(--xz-cream);
+}
+
+.xrun-run__head {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	padding: 14px 18px;
+	margin: 0;
+	cursor: pointer;
+	position: relative;
+}
+
+.xrun-run__check,
+.xrun-distance input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+.xrun-run__box {
+	width: 22px;
+	height: 22px;
+	border: 2px solid var(--xz-ink);
+	border-radius: 4px;
+	background: #fff;
+	flex: none;
+	position: relative;
+}
+
+.xrun-run__check:checked + .xrun-run__box {
+	background: var(--xz-ink);
+}
+
+.xrun-run__check:checked + .xrun-run__box::after {
+	content: '';
+	position: absolute;
+	left: 5px;
+	top: 1px;
+	width: 6px;
+	height: 12px;
+	border: solid #fff;
+	border-width: 0 2px 2px 0;
+	transform: rotate(45deg);
+}
+
+.xrun-run__check:focus-visible + .xrun-run__box,
+.xrun-distance input:focus-visible + .xrun-distance__name {
+	outline: 2px solid var(--xz-ink);
+	outline-offset: 2px;
+}
+
+.xrun-run__no {
+	font:
+		700 13px/1 'Roboto',
+		sans-serif;
+	color: #b3abc4;
+	flex: none;
+}
+
+.xrun-run__title {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+}
+
+.xrun-run__title strong {
+	font-family: 'Saira Condensed', sans-serif;
+	font-style: italic;
+	font-weight: 800;
+	font-size: 20px;
+	text-transform: uppercase;
+	line-height: 1.15;
+}
+
+.xrun-run__title small {
+	font-size: 12px;
+	color: var(--xz-muted);
+}
+
+.xrun-run__price {
+	font-family: 'Saira Condensed', sans-serif;
+	font-weight: 800;
+	font-size: 18px;
+	color: var(--xz-ink);
+	white-space: nowrap;
+}
+
+.xrun-run__body {
+	border-top: 1px solid rgba(250, 177, 50, 0.45);
+	padding: 16px 18px 18px;
+}
+
+.xrun-run__label {
+	margin: 0 0 12px;
+	font:
+		700 11px/1.2 'Roboto',
+		sans-serif;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--xz-ink-soft);
+}
+
+/* Dystanse */
+.xrun-distances {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.xrun-distance {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	margin: 0;
+	padding: 10px 12px;
+	background: #fff;
+	border: 1px solid var(--xz-line);
+	border-radius: 10px;
+	cursor: pointer;
+	transition:
+		border-color 0.15s,
+		background-color 0.15s,
+		color 0.15s;
+}
+
+.xrun-distance:hover {
+	border-color: var(--xz-ink-soft);
+}
+
+.xrun-distance__name {
+	font-family: 'Saira Condensed', sans-serif;
+	font-style: italic;
+	font-weight: 800;
+	font-size: 15px;
+	text-transform: uppercase;
+	padding-left: 20px;
+	position: relative;
+	line-height: 1.2;
+}
+
+.xrun-distance__name::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: 12px;
+	height: 12px;
+	margin-top: -6px;
+	border: 1.5px solid var(--xz-muted);
+	border-radius: 50%;
+}
+
+.xrun-distance__meta {
+	font-size: 11px;
+	color: var(--xz-muted);
+}
+
+.xrun-distance__price {
+	font:
+		700 13px/1.2 'Roboto',
+		sans-serif;
+	color: var(--xz-accent-dark);
+}
+
+.xrun-distance:has(input:checked) {
+	background: var(--xz-ink);
+	border-color: var(--xz-ink);
+	color: #fff;
+}
+
+.xrun-distance:has(input:checked) .xrun-distance__name::before {
+	border-color: var(--xz-accent);
+	background: radial-gradient(circle, var(--xz-accent) 0 38%, transparent 42%);
+}
+
+.xrun-distance:has(input:checked) .xrun-distance__meta {
+	color: #d4cde6;
+}
+
+.xrun-distance:has(input:checked) .xrun-distance__price {
+	color: var(--xz-accent);
+}
+
+.xrun-distance.is-disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+
+.xrun-run__hint {
+	margin: 12px 0 0;
+	font-size: 12px;
+	color: var(--xz-accent-dark);
+}
+
+.xrun-run__hint::before {
+	content: 'ⓘ ';
+}
+
+.xrun-runs__toggle {
+	margin-top: 16px;
+	padding: 10px 18px;
+	background: #fff;
+	color: var(--xz-ink);
+	border: 2px solid var(--xz-ink);
+	border-radius: 6px;
+	font:
+		700 12px/1 'Roboto',
+		sans-serif;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.xrun-runs__toggle:hover {
+	background: var(--xz-ink);
+	color: #fff;
+}
+
+/* Dodaj do zapisu (produkty wyróżnione w sklepie) */
+.xrun-section__badge {
+	padding: 4px 8px;
+	background: var(--xz-accent);
+	color: var(--xz-ink);
+	border-radius: 4px;
+	font:
+		700 11px/1 'Roboto',
+		sans-serif;
+	font-style: normal;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.xrun-addons__intro {
+	margin: -4px 0 16px;
+	font-size: 13px;
+	color: var(--xz-ink-soft);
+}
+
+.xrun-addons {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 14px;
+}
+
+.xrun-addon {
+	display: grid;
+	grid-template-columns: 96px minmax(0, 1fr);
+	grid-template-areas:
+		'photo info'
+		'btn btn';
+	gap: 10px 14px;
+	padding: 14px;
+	background: #fff;
+	border: 2px solid var(--xz-accent);
+	border-radius: var(--xz-radius);
+}
+
+.xrun-addon.is-added {
+	background: var(--xz-cream);
+}
+
+.xrun-addon__photo {
+	grid-area: photo;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 96px;
+	height: 96px;
+	overflow: hidden;
+	background: #ebe7f5;
+	border-radius: 8px;
+}
+
+.xrun-addon__photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.xrun-addon__info {
+	grid-area: info;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	min-width: 0;
+}
+
+.xrun-addon__name {
+	font-family: 'Saira Condensed', sans-serif;
+	font-style: italic;
+	font-weight: 800;
+	font-size: 17px;
+	line-height: 1.15;
+	text-transform: uppercase;
+	color: var(--xz-ink);
+}
+
+.xrun-addon__price {
+	font:
+		700 18px/1.2 'Roboto',
+		sans-serif;
+	color: var(--xz-ink);
+}
+
+.xrun-addon__price .xrun-was {
+	margin-left: 6px;
+	font-size: 12px;
+	font-weight: 400;
+	color: var(--xz-muted);
+}
+
+.xrun-addon__options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-top: 4px;
+}
+
+.xrun-addon__opt {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 38px;
+	height: 38px;
+	margin: 0;
+	padding: 0 10px;
+	background: #fff;
+	border: 1px solid var(--xz-line);
+	border-radius: 8px;
+	font:
+		700 13px/1 'Roboto',
+		sans-serif;
+	color: var(--xz-ink);
+	cursor: pointer;
+}
+
+.xrun-addon__opt input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.xrun-addon__opt:hover {
+	border-color: var(--xz-ink-soft);
+}
+
+.xrun-addon__opt:has(input:checked) {
+	background: var(--xz-ink);
+	border-color: var(--xz-ink);
+	color: #fff;
+}
+
+.xrun-addon__opt.is-disabled {
+	opacity: 0.4;
+	text-decoration: line-through;
+	cursor: not-allowed;
+}
+
+.xrun-addon .xrun-addon__btn {
+	grid-area: btn;
+	width: 100%;
+	padding: 14px 16px;
+	background: var(--xz-ink);
+	color: #fff;
+	border: 0;
+	border-radius: 8px;
+	font:
+		700 13px/1 'Roboto',
+		sans-serif;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	cursor: pointer;
+	transition:
+		background-color 0.15s,
+		opacity 0.15s;
+}
+
+.xrun-addon .xrun-addon__btn:hover {
+	background: var(--xz-ink-soft);
+}
+
+.xrun-addon.is-added .xrun-addon__btn {
+	background: var(--xz-accent);
+	color: var(--xz-ink);
+}
+
+.xrun-addon.is-added .xrun-addon__btn:hover {
+	background: var(--xz-accent-dark);
+}
+
+.xrun-addon .xrun-addon__btn:disabled {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+/* Dane dzieci (Kids) */
+.xrun-kids {
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px dashed rgba(43, 28, 74, 0.25);
+}
+
+.xrun-kids__title {
+	margin: 0 0 10px;
+	font:
+		700 11px/1.2 'Roboto',
+		sans-serif;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	color: var(--xz-ink-soft);
+}
+
+.xrun-kid {
+	background: #fff;
+	border: 1px solid var(--xz-line);
+	border-radius: 12px;
+	padding: 12px 14px 4px;
+	margin-bottom: 10px;
+}
+
+.xrun-kid__head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+	font-size: 13px;
+}
+
+.xrun-kid__remove,
+.xrun-kids__add {
+	background: none;
+	border: 0;
+	padding: 0;
+	font:
+		700 12px/1 'Roboto',
+		sans-serif;
+	text-decoration: underline;
+	color: var(--xz-accent-dark);
+	cursor: pointer;
+}
+
+.xrun-kids__list .xrun-kid:only-child .xrun-kid__remove {
+	display: none;
+}
+
+.xrun-fields {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 16px;
+}
+
+.xrun-field {
+	margin: 0 0 12px;
+	border: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.xrun-field label,
+.xrun-field legend {
+	display: block;
+	margin: 0 0 4px;
+	padding: 0;
+	font-size: 12px;
+	font-weight: 500;
+}
+
+/* Pola dziecka wyglądają jak pola zawodnika/opiekuna: jasna cienka obwódka, ciemna przy fokusie, czerwona przy błędzie (Astra domyślnie daje grubą pomarańczową) */
+.xrun-zapisy .xrun-field input[type='text'],
+.xrun-zapisy .xrun-field input[type='date'] {
+	width: 100%;
+	min-height: 40px;
+	height: auto;
+	padding: 6px 12px;
+	border: 1px solid var(--xz-line) !important;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--xz-ink);
+	box-shadow: none;
+	outline: 0;
+}
+
+.xrun-zapisy .xrun-field input[type='text']:focus,
+.xrun-zapisy .xrun-field input[type='date']:focus {
+	border-color: var(--xz-ink) !important;
+	outline: 0;
+	box-shadow: none;
+}
+
+.xrun-zapisy .xrun-field.is-invalid input[type='text'],
+.xrun-zapisy .xrun-field.is-invalid input[type='date'] {
+	border-color: #c0392b !important;
+}
+
+.xrun-field--choice label {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: 16px;
+}
+
+.xrun-optional {
+	color: var(--xz-muted);
+	font-weight: 400;
+}
+
+/* Dane zawodnika (pola z Checkout Field Editor Pro) */
+.xrun-billing {
+	background: #fff;
+	border: 1px solid var(--xz-line);
+	border-radius: var(--xz-radius);
+	padding: 20px 22px 8px;
+}
+
+.xrun-billing .woocommerce-billing-fields > h3,
+.xrun-billing #h_dane_zawodnika_field {
+	display: none;
+}
+
+.xrun-billing .woocommerce-billing-fields__field-wrapper {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 20px;
+}
+
+/* Wiersze pól: WooCommerce nadaje form-row-first/last width:47% i float (stąd wąskie, nachodzące na siebie pola) - w siatce zawsze pełna szerokość komórki */
+.xrun-zapisy .xrun-billing .form-row {
+	float: none !important;
+	clear: none !important;
+	width: auto !important;
+	max-width: none !important;
+	margin: 0 0 14px !important;
+	padding: 0 !important;
+	grid-column: span 1;
+	min-width: 0;
+}
+
+.xrun-zapisy .xrun-billing .form-row-wide,
+.xrun-zapisy .xrun-billing .thwcfe-html-field-wrapper,
+.xrun-zapisy .xrun-billing .acceptance,
+.xrun-zapisy .xrun-billing .form-row:has(textarea),
+.xrun-zapisy .xrun-billing .form-row:has(input[type='checkbox']) {
+	grid-column: 1 / -1;
+}
+
+/* Płeć i posiłek obok siebie (WooCommerce oznacza je jako form-row-wide) */
+.xrun-zapisy .xrun-billing .form-row.form-row-wide:has(input[type='radio']) {
+	grid-column: span 1;
+}
+
+.xrun-zapisy .xrun-billing .form-row label {
+	display: block;
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.3;
+	margin: 0 0 4px;
+	width: auto;
+}
+
+/* Pola wyboru (płeć, posiłek, zgody): opcje obok siebie, bez nachodzenia na kolejny wiersz */
+.xrun-zapisy .xrun-billing .form-row label.radio,
+.xrun-zapisy .xrun-billing .form-row label.checkbox {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 18px 4px 0;
+	font-size: 13px;
+}
+
+.xrun-zapisy .xrun-billing .form-row .woocommerce-input-wrapper {
+	display: block;
+}
+
+.xrun-zapisy .xrun-billing .form-row input.input-text,
+.xrun-zapisy .xrun-billing .form-row select,
+.xrun-zapisy .xrun-billing .form-row textarea,
+.xrun-zapisy .xrun-billing .form-row .select2-container .select2-selection--single {
+	width: 100%;
+	min-height: 40px;
+	border: 1px solid var(--xz-line) !important;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--xz-ink);
+}
+
+.xrun-zapisy .xrun-billing .form-row input.input-text:focus,
+.xrun-zapisy .xrun-billing .form-row textarea:focus {
+	border-color: var(--xz-ink) !important;
+	outline: 0;
+}
+
+.xrun-zapisy .xrun-billing .form-row.woocommerce-invalid input.input-text,
+.xrun-zapisy .xrun-billing .form-row.woocommerce-invalid select,
+.xrun-zapisy .xrun-billing .form-row.woocommerce-invalid textarea {
+	border-color: #c0392b !important;
+}
+
+/* Komunikaty pod polem pokazuje Checkout Field Editor Pro (tłumaczone w jego ustawieniach) - wbudowany komunikat WooCommerce ukrywamy, żeby się nie dublowały */
+.xrun-zapisy .checkout-inline-error-message {
+	display: none !important;
+}
+
+.xrun-zapisy .thwcfe-required-error {
+	display: block;
+	margin: 4px 0 0;
+	color: #c0392b !important;
+	font-size: 12px;
+	line-height: 1.3;
+}
+
+.xrun-billing .acceptance label {
+	font-size: 13px;
+}
+
+.xrun-billing .thwcfe-html-field-wrapper p {
+	font-size: 12px;
+	color: var(--xz-muted);
+	max-height: 90px;
+	overflow: auto;
+}
+
+.xrun-billing .thwcfe-html-field-wrapper h3 {
+	font-size: 18px;
+	font-style: italic;
+	margin: 6px 0;
+}
+
+/* Podsumowanie */
+.xrun-summary {
+	position: sticky;
+	top: 100px;
+	background: var(--xz-ink);
+	color: #fff;
+	border-radius: 16px;
+	padding: 22px 22px 24px;
+}
+
+.xrun-summary h2 {
+	color: #fff;
+	margin-bottom: 14px;
+}
+
+.xrun-summary__list {
+	list-style: none;
+	margin: 0 0 16px;
+	padding: 0;
+}
+
+.xrun-summary__list li {
+	display: grid;
+	grid-template-columns: 1fr auto;
+	column-gap: 12px;
+	padding: 9px 0;
+	border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.xrun-summary__name {
+	font-family: 'Saira Condensed', sans-serif;
+	font-style: italic;
+	font-weight: 800;
+	font-size: 18px;
+	text-transform: uppercase;
+}
+
+.xrun-summary__price {
+	font-size: 13px;
+}
+
+.xrun-summary__detail {
+	grid-column: 1 / -1;
+	color: var(--xz-accent);
+	font-size: 11px;
+}
+
+.xrun-summary__list li.is-pending .xrun-summary__detail {
+	color: #b9afd4;
+}
+
+.xrun-summary__list li.xrun-summary__discount {
+	border-bottom: 0;
+	color: var(--xz-accent);
+}
+
+.xrun-summary__discount .xrun-summary__name {
+	font-family: 'Roboto', sans-serif;
+	font-style: normal;
+	font-weight: 500;
+	font-size: 13px;
+	text-transform: none;
+}
+
+.xrun-summary__discount .xrun-summary__price {
+	font-size: 15px;
+	white-space: nowrap;
+}
+
+.xrun-was {
+	margin-right: 6px;
+	font-weight: 400;
+	color: #b9afd4;
+}
+
+.xrun-run__price .xrun-was {
+	color: var(--xz-muted);
+	font-size: 14px;
+}
+
+.xrun-summary .woocommerce-checkout-review-order-table .cart-subtotal {
+	display: none;
+}
+
+.xrun-summary__list:empty::before {
+	content: '–';
+	color: #b9afd4;
+}
+
+/* Kod rabatowy */
+.xrun-coupon {
+	margin: 0 0 16px;
+}
+
+.xrun-coupon__label {
+	display: block;
+	margin-bottom: 6px;
+	font-size: 12px;
+	color: #d4cde6;
+}
+
+.xrun-coupon__row {
+	display: flex;
+	gap: 8px;
+}
+
+.xrun-zapisy .xrun-coupon__input {
+	flex: 1 1 auto;
+	min-width: 0;
+	height: 40px;
+	padding: 0 12px;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	border-radius: 8px;
+	background: rgba(255, 255, 255, 0.08);
+	color: #fff;
+	font-size: 14px;
+}
+
+.xrun-zapisy .xrun-coupon__input::placeholder {
+	color: #b9afd4;
+}
+
+.xrun-zapisy .xrun-coupon__apply {
+	flex: 0 0 auto;
+	height: 40px;
+	padding: 0 16px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--xz-accent);
+	color: var(--xz-ink);
+	font-weight: 700;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.xrun-coupon.is-busy .xrun-coupon__apply {
+	opacity: 0.6;
+	cursor: progress;
+}
+
+.xrun-coupon__msg {
+	margin-top: 6px;
+	font-size: 12px;
+	line-height: 1.4;
+	color: var(--xz-accent);
+}
+
+.xrun-coupon__msg:empty {
+	display: none;
+}
+
+.xrun-coupon__msg.is-error {
+	color: #ff9b8c;
+}
+
+.xrun-summary a,
+.xrun-summary__note a {
+	color: var(--xz-accent);
+}
+
+/* Podsumowanie WooCommerce: ukrywamy listę pozycji (mamy własną), zostają sumy i rabaty */
+.xrun-summary .woocommerce-checkout-review-order-table {
+	width: 100%;
+	margin: 0 0 16px;
+	border: 0;
+	background: transparent;
+	color: #fff;
+}
+
+.xrun-summary .woocommerce-checkout-review-order-table thead,
+.xrun-summary .woocommerce-checkout-review-order-table .cart_item {
+	display: none;
+}
+
+.xrun-summary .woocommerce-checkout-review-order-table th,
+.xrun-summary .woocommerce-checkout-review-order-table td {
+	background: transparent;
+	color: #fff;
+	border: 0;
+	padding: 4px 0;
+	font-size: 13px;
+}
+
+.xrun-summary .woocommerce-checkout-review-order-table td {
+	text-align: right;
+}
+
+.xrun-summary .woocommerce-checkout-review-order-table .order-total th,
+.xrun-summary .woocommerce-checkout-review-order-table .order-total td {
+	padding-top: 12px;
+	font-size: 12px;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.xrun-summary .woocommerce-checkout-review-order-table .order-total .amount {
+	font-family: 'Saira Condensed', sans-serif;
+	font-style: italic;
+	font-weight: 800;
+	font-size: 34px;
+	color: var(--xz-accent);
+}
+
+/* Płatność */
+.xrun-summary #payment {
+	background: transparent;
+	border: 0;
+	padding: 0;
+}
+
+.xrun-summary #payment ul.payment_methods {
+	list-style: none;
+	margin: 0 0 14px;
+	padding: 0;
+	border: 0;
+}
+
+.xrun-summary #payment .wc_payment_method {
+	margin: 0 0 8px;
+	padding: 10px 12px;
+	background: rgba(255, 255, 255, 0.1);
+	border-radius: 8px;
+	font-size: 13px;
+}
+
+.xrun-summary #payment .wc_payment_method > label {
+	display: inline;
+	color: #fff;
+	cursor: pointer;
+}
+
+.xrun-summary #payment .wc_payment_method > label img {
+	max-height: 18px;
+	width: auto;
+	margin-left: 8px;
+	vertical-align: middle;
+}
+
+.xrun-summary #payment div.payment_box {
+	background: #fff;
+	color: var(--xz-ink);
+	border-radius: 8px;
+	margin: 10px 0 0;
+	padding: 10px 12px;
+	font-size: 12px;
+}
+
+.xrun-summary #payment div.payment_box::before {
+	display: none;
+}
+
+.xrun-summary .woocommerce-terms-and-conditions-wrapper,
+.xrun-summary .woocommerce-privacy-policy-text {
+	font-size: 11px;
+	color: #d4cde6;
+}
+
+.xrun-summary #place_order {
+	display: block;
+	width: 100%;
+	padding: 15px 18px;
+	border: 0;
+	border-radius: 8px;
+	background: var(--xz-cta);
+	color: #fff;
+	font:
+		700 14px/1 'Roboto',
+		sans-serif;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	cursor: pointer;
+}
+
+.xrun-summary #place_order:hover {
+	filter: brightness(1.08);
+}
+
+.xrun-summary__note {
+	margin: 14px 0 0;
+	font-size: 11px;
+	line-height: 1.5;
+	color: #d4cde6;
+}
+
+.xrun-zapisy.is-syncing .xrun-summary {
+	opacity: 0.85;
+}
+
+/* Komunikaty WooCommerce w formularzu */
+.xrun-zapisy .woocommerce-NoticeGroup,
+.xrun-zapisy .woocommerce-error {
+	margin-bottom: 18px;
+}
+
+/* Nadpisania stylów Astry/WooCommerce (checkout zakłada własny układ: #order_review pływa i ma stałą szerokość) */
+.xrun-zapisy .xrun-summary #order_review,
+.xrun-zapisy .xrun-summary #payment,
+.xrun-zapisy .xrun-summary .place-order {
+	float: none !important;
+	width: 100% !important;
+	max-width: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.xrun-zapisy .xrun-summary #place_order {
+	float: none !important;
+	width: 100% !important;
+	margin: 0;
+}
+
+.xrun-zapisy .xrun-summary #payment ul.payment_methods,
+.xrun-zapisy .xrun-summary #payment .wc_payment_method,
+.xrun-zapisy .xrun-summary #payment div.payment_box {
+	width: 100% !important;
+	float: none !important;
+}
+
+.xrun-zapisy .xrun-summary #payment .wc_payment_method > input {
+	margin-right: 6px;
+}
+
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table,
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table tfoot,
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table tr {
+	width: 100%;
+}
+
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table th,
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table td {
+	width: auto;
+	text-align: left;
+	vertical-align: top;
+}
+
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table td:last-child {
+	text-align: right;
+}
+
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table tfoot tr,
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table tfoot th,
+.xrun-zapisy .xrun-summary .woocommerce-checkout-review-order-table tfoot td {
+	background: transparent;
+	vertical-align: middle;
+}
+
+/* Lista banków Tpay jest długa - w wąskim panelu przewijamy ją zamiast rozciągać stronę */
+.xrun-zapisy .xrun-summary .tpay-pbl-container {
+	max-height: 320px;
+	overflow-y: auto;
+}
+
+/* Wysyłka (gdy w koszyku są też produkty ze sklepu): metody jako lista pod nagłówkiem */
+.xrun-zapisy .xrun-summary .woocommerce-shipping-totals th,
+.xrun-zapisy .xrun-summary .woocommerce-shipping-totals td {
+	display: block;
+	width: 100%;
+	text-align: left !important;
+	padding: 6px 0;
+}
+
+.xrun-zapisy .xrun-summary #shipping_method {
+	list-style: none;
+	margin: 0 !important;
+	padding: 0 !important;
+	text-align: left;
+}
+
+.xrun-zapisy .xrun-summary #shipping_method li {
+	margin: 0 0 6px;
+	padding: 0;
+	font-size: 13px;
+	line-height: 1.35;
+	text-align: left;
+}
+
+.xrun-zapisy .xrun-summary #shipping_method input {
+	margin-right: 6px;
+}
+
+.xrun-zapisy .xrun-summary .xrun-summary__list {
+	margin-left: 0 !important;
+	padding-left: 0 !important;
+}
+
+/* Produkty ze sklepu w podsumowaniu: nazwa | cena | przycisk usuwania */
+.xrun-zapisy .xrun-summary__list li.xrun-summary__other {
+	grid-template-columns: 1fr auto 28px;
+	align-items: start;
+}
+
+.xrun-zapisy .xrun-summary__other .xrun-summary__name {
+	font-family: 'Roboto', sans-serif;
+	font-style: normal;
+	font-weight: 700;
+	font-size: 14px;
+	text-transform: none;
+	line-height: 1.3;
+}
+
+.xrun-zapisy .xrun-summary__other .xrun-summary__detail {
+	color: #b9afd4;
+}
+
+.xrun-zapisy .xrun-summary .xrun-summary__remove {
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid rgba(255, 255, 255, 0.35);
+	border-radius: 50%;
+	background: transparent;
+	color: #fff;
+	font-size: 16px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.xrun-zapisy .xrun-summary .xrun-summary__remove:hover {
+	background: rgba(255, 255, 255, 0.15);
+}
+
+.xrun-summary__list li.is-removing {
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+.xrun-zapisy .xrun-summary #shipping_method label,
+.xrun-zapisy .xrun-summary #shipping_method .amount {
+	display: inline;
+	color: #fff;
+}
+
+/* Etykiety dziedziczyły pomarańczowy kolor linków Astry */
+.xrun-zapisy .xrun-run__head,
+.xrun-zapisy .xrun-distance,
+.xrun-zapisy .xrun-field label,
+.xrun-zapisy .xrun-field legend,
+.xrun-zapisy .xrun-billing label {
+	color: var(--xz-ink);
+}
+
+.xrun-zapisy .xrun-distance:has(input:checked) {
+	color: #fff;
+}
+
+/* Przycisk "Zaznacz wszystkie" jest na górze listy, tuż pod nagłówkiem sekcji */
+.xrun-section--runs {
+	display: flex;
+	flex-direction: column;
+}
+
+.xrun-section--runs > * {
+	order: 2;
+}
+
+.xrun-section--runs > .xrun-section__head {
+	order: 0;
+}
+
+.xrun-section--runs > .xrun-runs__toggle {
+	order: 1;
+	margin: 0 0 16px;
+	align-self: flex-start;
+}
+
+@media (max-width: 1100px) {
+	.xrun-zapisy__layout {
+		grid-template-columns: 1fr;
+	}
+
+	.xrun-summary {
+		position: static;
+	}
+}
+
+@media (max-width: 980px) {
+	.xrun-distances {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 600px) {
+	.xrun-addons {
+		grid-template-columns: 1fr;
+	}
+	.xrun-section__head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 6px;
+	}
+
+	.xrun-zapisy h2 {
+		font-size: 22px;
+	}
+
+	.xrun-run__head {
+		padding: 12px;
+		gap: 10px;
+	}
+
+	.xrun-run__title strong {
+		font-size: 17px;
+	}
+
+	.xrun-run__no {
+		display: none;
+	}
+
+	.xrun-fields,
+	.xrun-billing .woocommerce-billing-fields__field-wrapper {
+		grid-template-columns: 1fr;
+	}
+
+	.xrun-billing {
+		padding: 16px 14px 4px;
+	}
+}
