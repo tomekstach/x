@@ -70,15 +70,19 @@ remove_action('woocommerce_checkout_before_order_review', 'custom_before_order_r
                     <div class="xrun-runs">
                         <?php foreach ($runs as $index => $run) :
                             $product_id = (int) $run['product_id'];
-                            $selected = $selection[$product_id] ?? null;
-                            $selected_variation = (int) ($selected['variation_id'] ?? 0);
-                            $selected_distance = null;
+                            $selected = $selection[$product_id] ?? [];
+                            $selected_kids = [];
+                            $selected_price = 0.0;
                             foreach ($run['distances'] as $distance) {
-                                if ($distance['variation_id'] === $selected_variation) {
-                                    $selected_distance = $distance;
+                                $variation_id = $distance['variation_id'];
+                                if (isset($selected[$variation_id])) {
+                                    $selected_price += $distance['price'] * max(1, count($selected[$variation_id]['kids']));
+                                    if ($distance['is_kids']) {
+                                        $selected_kids = $selected[$variation_id]['kids'];
+                                    }
                                 }
                             }
-                            $is_checked = $selected !== null || $product_id === $preselect;
+                            $is_checked = !empty($selected) || $product_id === $preselect;
                         ?>
                             <div class="xrun-run<?php echo $is_checked ? ' is-checked' : ''; ?>" data-product="<?php echo esc_attr($product_id); ?>" data-name="<?php echo esc_attr($run['name']); ?>" data-min-price="<?php echo esc_attr($run['min_price']); ?>">
                                 <label class="xrun-run__head">
@@ -93,8 +97,8 @@ remove_action('woocommerce_checkout_before_order_review', 'custom_before_order_r
                                     </span>
                                     <span class="xrun-run__price">
                                         <?php
-                                        if ($selected_distance) {
-                                            echo esc_html(xrun_zapisy_money($selected_distance['price'] * max(1, count($selected['kids']))));
+                                        if ($selected) {
+                                            echo esc_html(xrun_zapisy_money($selected_price));
                                         } else {
                                             echo esc_html(__('od', 'xrun') . ' ' . xrun_zapisy_money($run['min_price']));
                                         }
@@ -103,20 +107,22 @@ remove_action('woocommerce_checkout_before_order_review', 'custom_before_order_r
                                 </label>
 
                                 <div class="xrun-run__body" <?php echo $is_checked ? '' : 'hidden'; ?>>
-                                    <p class="xrun-run__label"><?php echo esc_html(sprintf(__('Wybierz dystans – %s', 'xrun'), $run['name'])); ?></p>
+                                    <p class="xrun-run__label"><?php echo esc_html(sprintf(__('Wybierz dystanse – %s', 'xrun'), $run['name'])); ?></p>
+                                    <p class="xrun-run__hint"><?php esc_html_e('Możesz wybrać jeden zwykły dystans oraz Kids i Vertical, jeśli są dostępne.', 'xrun'); ?></p>
 
-                                    <div class="xrun-distances" role="radiogroup">
+                                    <div class="xrun-distances" role="group" aria-label="<?php echo esc_attr(sprintf(__('Dystanse – %s', 'xrun'), $run['name'])); ?>">
                                         <?php foreach ($run['distances'] as $distance) : ?>
                                             <label class="xrun-distance<?php echo $distance['in_stock'] ? '' : ' is-disabled'; ?>">
                                                 <input
-                                                    type="radio"
-                                                    name="xrun_distance[<?php echo esc_attr($product_id); ?>]"
+                                                    type="checkbox"
+                                                    name="xrun_distance[<?php echo esc_attr($product_id); ?>][]"
                                                     value="<?php echo esc_attr($distance['variation_id']); ?>"
                                                     data-price="<?php echo esc_attr($distance['price']); ?>"
                                                     data-regular-price="<?php echo esc_attr($distance['regular_price']); ?>"
                                                     data-label="<?php echo esc_attr($distance['label']); ?>"
                                                     data-kids="<?php echo $distance['is_kids'] ? '1' : '0'; ?>"
-                                                    <?php checked($distance['variation_id'], $selected_variation); ?>
+                                                    data-group="<?php echo esc_attr(xrun_distance_variation_group($distance['variation_id'])); ?>"
+                                                    <?php checked(isset($selected[$distance['variation_id']])); ?>
                                                     <?php disabled(!$distance['in_stock']); ?> />
                                                 <span class="xrun-distance__name"><?php echo esc_html($distance['label']); ?></span>
                                                 <?php if ($distance['details'] !== '') : ?>
@@ -133,21 +139,19 @@ remove_action('woocommerce_checkout_before_order_review', 'custom_before_order_r
                                         <?php endforeach; ?>
                                     </div>
 
-                                    <div class="xrun-kids" <?php echo $selected_distance && $selected_distance['is_kids'] ? '' : 'hidden'; ?>>
+                                    <div class="xrun-kids" <?php echo !empty($selected_kids) ? '' : 'hidden'; ?>>
                                         <p class="xrun-kids__title"><?php echo esc_html(sprintf(__('Dane dzieci – %s', 'xrun'), $run['name'])); ?></p>
                                         <div class="xrun-kids__list">
                                             <?php
-                                            if ($selected_distance && $selected_distance['is_kids']) {
-                                                foreach ($selected['kids'] as $kid_id) {
-                                                    echo xrun_zapisy_kid_row_html($kid_id); // phpcs:ignore WordPress.Security.EscapeOutput
-                                                }
+                                            foreach ($selected_kids as $kid_id) {
+                                                echo xrun_zapisy_kid_row_html($kid_id); // phpcs:ignore WordPress.Security.EscapeOutput
                                             }
                                             ?>
                                         </div>
                                         <button type="button" class="xrun-kids__add"><?php esc_html_e('+ Dodaj kolejne dziecko', 'xrun'); ?></button>
                                     </div>
 
-                                    <p class="xrun-run__hint" <?php echo $selected_distance ? 'hidden' : ''; ?>>
+                                    <p class="xrun-run__hint xrun-run__hint--missing" <?php echo $selected ? 'hidden' : ''; ?>>
                                         <?php esc_html_e('Wybierz dystans, aby dodać ten bieg do koszyka.', 'xrun'); ?>
                                     </p>
                                 </div>

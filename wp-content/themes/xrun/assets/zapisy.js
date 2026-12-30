@@ -43,32 +43,32 @@
 	}
 
 	function runState($run) {
-		var $distance = $run.find('.xrun-distance input:checked');
 		var state = {
 			$run: $run,
 			productId: parseInt($run.data('product'), 10),
 			name: String($run.data('name')),
 			minPrice: parseFloat($run.data('min-price')) || 0,
 			checked: $run.find('.xrun-run__check').prop('checked'),
-			variationId: 0,
-			label: '',
-			price: 0,
-			isKids: false,
-			kids: []
+			distances: []
 		};
 
-		if ($distance.length) {
-			state.variationId = parseInt($distance.val(), 10);
-			state.label = String($distance.data('label'));
-			state.price = parseFloat($distance.data('price')) || 0;
-			state.isKids = String($distance.data('kids')) === '1';
-		}
+		$run.find('.xrun-distance input:checked').each(function () {
+			var $distance = $(this);
+			var distance = {
+				variationId: parseInt($distance.val(), 10),
+				label: String($distance.data('label')),
+				price: parseFloat($distance.data('price')) || 0,
+				isKids: String($distance.data('kids')) === '1',
+				kids: []
+			};
 
-		if (state.isKids) {
-			$run.find('.xrun-kid').each(function () {
-				state.kids.push(String($(this).data('id')));
-			});
-		}
+			if (distance.isKids) {
+				$run.find('.xrun-kid').each(function () {
+					distance.kids.push(String($(this).data('id')));
+				});
+			}
+			state.distances.push(distance);
+		});
 
 		return state;
 	}
@@ -152,7 +152,7 @@
 			var $run = $(this);
 			var state = runState($run);
 
-			if (state.checked && state.isKids && !$run.find('.xrun-kid').length) {
+			if (state.checked && state.distances.some(function (distance) { return distance.isKids; }) && !$run.find('.xrun-kid').length) {
 				addKid($run);
 			}
 		});
@@ -163,33 +163,37 @@
 			var $run = $(this);
 			var state = runState($run);
 			var $kids = $run.find('.xrun-kids');
-			var server = fresh && summary.lines ? summary.lines[state.productId] : null;
-			var paid;
-			var base;
+			var totalPaid = 0;
+			var totalBase = 0;
+			var hasKids = state.distances.some(function (distance) { return distance.isKids; });
 
 			$run.toggleClass('is-checked', state.checked);
 			$run.find('.xrun-run__body').prop('hidden', !state.checked);
-			$run.find('.xrun-run__hint').prop('hidden', !state.checked || !!state.variationId);
-			$kids.prop('hidden', !(state.checked && state.isKids));
-
-			if (state.checked && state.variationId) {
-				base = state.price * Math.max(1, state.kids.length);
-				paid = server ? server.paid : base;
-				setPrice($run.find('.xrun-run__price'), paid, server ? Math.max(base, server.base) : base);
-			} else {
-				$run.find('.xrun-run__price').text(cfg.i18n.from + ' ' + money(state.minPrice));
-			}
+			$run.find('.xrun-run__hint--missing').prop('hidden', !state.checked || !!state.distances.length);
+			$kids.prop('hidden', !(state.checked && hasKids));
 
 			if (!state.checked) {
+				$run.find('.xrun-run__price').text(cfg.i18n.from + ' ' + money(state.minPrice));
 				return;
 			}
 
 			selected++;
 
-			if (state.variationId) {
+			if (state.distances.length) {
 				withDistance++;
-				lines.push({ name: state.name, detail: state.label + (state.isKids ? ' · ' + format(cfg.i18n.children, state.kids.length) : ''), paid: paid, base: server ? Math.max(base, server.base) : paid });
+				$.each(state.distances, function (index, distance) {
+					var server = fresh && summary.lines && summary.lines[state.productId] ? summary.lines[state.productId][distance.variationId] : null;
+					var base = distance.price * Math.max(1, distance.kids.length);
+					var paid = server ? server.paid : base;
+					var original = server ? Math.max(base, server.base) : base;
+
+					totalPaid += paid;
+					totalBase += original;
+					lines.push({ name: state.name, detail: distance.label + (distance.isKids ? ' · ' + format(cfg.i18n.children, distance.kids.length) : ''), paid: paid, base: original });
+				});
+				setPrice($run.find('.xrun-run__price'), totalPaid, totalBase);
 			} else {
+				$run.find('.xrun-run__price').text(cfg.i18n.from + ' ' + money(state.minPrice));
 				lines.push({ name: state.name, detail: cfg.i18n.chooseDistance, pending: true });
 			}
 		});
@@ -265,8 +269,10 @@
 		$runs.each(function () {
 			var state = runState($(this));
 
-			if (state.checked && state.variationId) {
-				items.push({ product_id: state.productId, variation_id: state.variationId, kids: state.kids });
+			if (state.checked) {
+				$.each(state.distances, function (index, distance) {
+					items.push({ product_id: state.productId, variation_id: distance.variationId, kids: distance.kids });
+				});
 			}
 		});
 
@@ -319,6 +325,16 @@
 			}
 		});
 
+		// Checkout Field Editor binds price fields directly, so replacement fields need to be initialized again.
+		if (window.thwcfe_public_price) {
+			window.thwcfe_public_price.setup_price_fields($wrap, window.thwcfe_public_var);
+			if ($('.thwcfe-price-field').length) {
+				window.thwcfe_public_price.may_calculate_extra_cost();
+			} else {
+				$form.find('input[name="thwcfe_price_data"]').val('');
+			}
+		}
+
 		$(document.body).trigger('country_to_state_changed');
 		$wrap.find(':input').first().trigger('change');
 	}
@@ -366,7 +382,7 @@
 		if (!response || !response.success || !data) {
 			showNotice([(data && data.message) || cfg.i18n.error]);
 
-			return done.resolve().promise();
+			return done.reject().promise();
 		}
 
 		if (data.errors && data.errors.length) {
@@ -383,7 +399,11 @@
 
 		loadSummary(sent).always(function () {
 			refreshCheckout().always(function () {
-				done.resolve();
+				if (data.errors && data.errors.length) {
+					done.reject();
+				} else {
+					done.resolve();
+				}
 			});
 		});
 
@@ -407,13 +427,19 @@
 			data: { security: cfg.nonce, mode: mode, items: sent, remove: remove }
 		})
 			.done(function (response) {
-				handleResponse(response, sent).always(function () {
+				handleResponse(response, sent).done(function () {
 					done.resolve();
+				}).fail(function () {
+					dirty = true;
+					done.reject();
 				});
 			})
-			.fail(function () {
-				showNotice([cfg.i18n.error]);
-				done.resolve();
+			.fail(function (xhr) {
+				var data = xhr.responseJSON && xhr.responseJSON.data;
+
+				showNotice([(data && data.message) || cfg.i18n.error]);
+				dirty = true;
+				done.reject();
 			});
 
 		return done.always(function () {
@@ -580,7 +606,7 @@
 				return;
 			}
 
-			if (state.variationId) {
+			if (state.distances.length) {
 				any = true;
 			} else {
 				missing.push(state.name);
@@ -595,12 +621,15 @@
 	}
 
 	$root.on('change', '.xrun-run__check, .xrun-distance input', function () {
+		var $input = $(this);
+
+		if ($input.is('.xrun-distance input:checked')) {
+			$input.closest('.xrun-run').find('.xrun-distance input').filter(function () {
+				return $(this).data('group') === $input.data('group');
+			}).not($input).prop('checked', false);
+		}
 		refresh();
 		queueSync();
-	});
-
-	$root.on('change', 'input[name="billing_meal_opiekun"]', function () {
-		$(document.body).trigger('update_checkout');
 	});
 
 	$root.on('click', '.xrun-summary__remove', function () {
@@ -672,7 +701,7 @@
 
 		if (dirty || inflight) {
 			// Synchronizacja kończy się odświeżeniem zamówienia, więc po niej można od razu wysłać formularz
-			(dirty ? sync() : chain).always(function () {
+			(dirty ? sync() : chain).done(function () {
 				resubmitting = true;
 				$form.trigger('submit');
 			});

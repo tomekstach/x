@@ -301,7 +301,7 @@
 	height: 12px;
 	margin-top: -6px;
 	border: 1.5px solid var(--xz-muted);
-	border-radius: 50%;
+	border-radius: 3px;
 }
 
 .xrun-distance__meta {
@@ -324,7 +324,7 @@
 
 .xrun-distance:has(input:checked) .xrun-distance__name::before {
 	border-color: var(--xz-accent);
-	background: radial-gradient(circle, var(--xz-accent) 0 38%, transparent 42%);
+	background: var(--xz-accent);
 }
 
 .xrun-distance:has(input:checked) .xrun-distance__meta {

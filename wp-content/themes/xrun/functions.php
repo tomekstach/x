@@ -123,8 +123,11 @@ function custom_before_order_review_heading()
 add_filter('woocommerce_add_to_cart_validation', 'allowed_products_variation_in_the_cart', 10, 5);
 function allowed_products_variation_in_the_cart($passed, $product_id, $quantity, $variation_id, $variations = [])
 {
-    // Rodzic może zapisać siebie tylko raz (dystans inny niż Kids), a dzieci (dystans Kids) dowolnie wiele (każde dziecko to osobna pozycja)
-    $is_kids = xrun_is_kids_variation($variation_id);
+    $group = xrun_distance_variation_group($variation_id);
+
+    if ($group === 'kids') {
+        return $passed;
+    }
 
     foreach (WC()->cart->get_cart() as $cart_item) {
         if ($cart_item['product_id'] != $product_id) {
@@ -135,11 +138,7 @@ function allowed_products_variation_in_the_cart($passed, $product_id, $quantity,
             continue;
         }
 
-        if (strcasecmp($cart_item['variation']['attribute_dystans'] ?? '', 'Kids') === 0) {
-            continue;
-        }
-
-        if (!$is_kids) {
+        if (xrun_distance_variation_group($cart_item['variation_id'] ?? 0) === $group) {
             wc_add_notice(__('Ten bieg został już dodany do koszyka!', 'woocommerce'), 'error');
             return false;
         }
@@ -1087,14 +1086,30 @@ function xrun_no_shipping_for_bieg(bool $needs_shipping): bool
  */
 function xrun_is_kids_variation($variation_id)
 {
-    if (empty($variation_id)) {
-        return false;
+    return xrun_distance_variation_group($variation_id) === 'kids';
+}
+
+function xrun_distance_variation_group($variation_id): string
+{
+    $original_id = function_exists('xrun_zapisy_original_id')
+        ? xrun_zapisy_original_id((int) $variation_id, 'product_variation')
+        : (int) $variation_id;
+    $variation = $original_id ? wc_get_product($original_id) : null;
+    if (!$variation instanceof WC_Product_Variation && $variation_id) {
+        $variation = wc_get_product($variation_id);
+    }
+    $distance = $variation instanceof WC_Product_Variation
+        ? (string) ($variation->get_variation_attributes(false)['dystans'] ?? '')
+        : '';
+
+    if (strcasecmp($distance, 'Kids') === 0) {
+        return 'kids';
+    }
+    if (strcasecmp($distance, 'Vertical') === 0) {
+        return 'vertical';
     }
 
-    $variation = wc_get_product($variation_id);
-
-    return $variation instanceof WC_Product_Variation
-        && strcasecmp($variation->get_variation_attributes(false)['dystans'] ?? '', 'Kids') === 0;
+    return 'main';
 }
 
 function xrun_wapf_fingerprint($product_id, $variation_id, $wapf)
@@ -1279,56 +1294,6 @@ add_filter('woocommerce_checkout_fields', function ($fields) {
 
     return $fields;
 }, 9999);
-
-/**
- * Posiłek opiekuna przy biegach Kids był wybierany w formularzu, ale nie zawsze
- * trafiał do danych opłaty Checkout Field Editor. Utrzymujemy opłatę 15 zł
- * bezpośrednio w obliczeniach WooCommerce i unikamy podwójnego naliczenia.
- */
-add_action('woocommerce_cart_calculate_fees', function ($cart) {
-    if (!function_exists('WC') || !WC()->session) {
-        return;
-    }
-
-    $meal = wp_unslash($_POST['billing_meal_opiekun'] ?? '');
-    if (is_array($meal)) {
-        $meal = reset($meal);
-    }
-    $meal = strtolower(trim(sanitize_text_field((string) $meal)));
-
-    if ($meal === '' || in_array($meal, ['0', 'nie', 'brak', 'none'], true)) {
-        return;
-    }
-
-    foreach ($cart->get_fees() as $fee) {
-        $name = strtolower(wp_strip_all_tags((string) $fee->name));
-        $amount = round((float) $fee->total, 2);
-
-        if (
-            abs($amount - 15.0) < 0.01
-            && (strpos($name, 'posiłek') !== false || strpos($name, 'opiekun') !== false || strpos($name, 'mięsny') !== false || strpos($name, 'wegetariański') !== false)
-        ) {
-            return;
-        }
-    }
-
-    $cart->add_fee(__('Posiłek opiekuna', 'xrun'), 15.0, false);
-}, 100);
-
-add_action('wp_footer', function () {
-    if (!is_checkout()) {
-        return;
-    }
-    ?>
-    <script>
-    jQuery(function ($) {
-        $(document).on('change', 'input[name="billing_meal_opiekun"]', function () {
-            $(document.body).trigger('update_checkout');
-        });
-    });
-    </script>
-    <?php
-});
 
 // Add your custom action
 function custom_woocommerce_before_main_content()

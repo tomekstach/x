@@ -595,7 +595,7 @@ function xrun_zapisy_cart_mode(): string
 }
 
 /**
- * Biegi znajdujące się w koszyku: [product_id => ['variation_id' => int, 'kids' => [row_id, ...]]]
+ * Biegi znajdujące się w koszyku: [product_id => [variation_id => ['kids' => [row_id, ...]]]]
  */
 function xrun_zapisy_cart_selection(): array
 {
@@ -612,13 +612,12 @@ function xrun_zapisy_cart_selection(): array
         }
 
         $variation_id = (int) $item['variation_id'];
-        if (!isset($selection[$product_id])) {
-            $selection[$product_id] = ['variation_id' => $variation_id, 'kids' => []];
+        if (!isset($selection[$product_id][$variation_id])) {
+            $selection[$product_id][$variation_id] = ['kids' => []];
         }
 
-        $selection[$product_id]['variation_id'] = $variation_id;
         if (xrun_is_kids_variation($variation_id)) {
-            $selection[$product_id]['kids'][] = $item['xrun_zk_id'] ?? 'c' . substr(md5($cart_key), 0, 10);
+            $selection[$product_id][$variation_id]['kids'][] = $item['xrun_zk_id'] ?? 'c' . substr(md5($cart_key), 0, 10);
         }
     }
 
@@ -656,7 +655,7 @@ function xrun_zapisy_races_label(int $count): string
  * Ceny biegów z koszyka po rabatach (Woo Discount Rules zmienia ceny pozycji, np. -10% za 3 biegi na tym samym dystansie)
  * oraz podsumowanie rabatów: jedna pozycja na dystans, np. "Rabat karnetu 10% za 3 biegi Intro".
  *
- * @return array{lines: array<int, array{paid: float, base: float}>, discounts: array<int, array{label: string, amount: float}>}
+ * @return array{lines: array<int, array<int, array{paid: float, base: float}>>, discounts: array<int, array{label: string, amount: float}>, others: array}
  */
 function xrun_zapisy_cart_summary(): array
 {
@@ -693,8 +692,9 @@ function xrun_zapisy_cart_summary(): array
         $variation = wc_get_product($item['variation_id']);
         $base = $variation ? (float) $variation->get_price() : $paid;
 
-        $summary['lines'][$product_id]['paid'] = ($summary['lines'][$product_id]['paid'] ?? 0.0) + $paid;
-        $summary['lines'][$product_id]['base'] = ($summary['lines'][$product_id]['base'] ?? 0.0) + $base;
+        $variation_id = (int) $item['variation_id'];
+        $summary['lines'][$product_id][$variation_id]['paid'] = ($summary['lines'][$product_id][$variation_id]['paid'] ?? 0.0) + $paid;
+        $summary['lines'][$product_id][$variation_id]['base'] = ($summary['lines'][$product_id][$variation_id]['base'] ?? 0.0) + $base;
 
         if ($base > $paid) {
             $distance = (string) ($item['variation']['attribute_dystans'] ?? '');
@@ -986,9 +986,48 @@ add_action('wc_ajax_xrun_zapisy_sync', function () {
     $GLOBALS['xrun_zapisy_sync'] = true;
 
     $items = json_decode(wp_unslash($_POST['items'] ?? '[]'), true);
-    $items = is_array($items) ? $items : [];
     $errors = [];
     $cart = WC()->cart;
+    $validated = [];
+    $groups = [];
+
+    if (!is_array($items)) {
+        wp_send_json_error(['message' => __('Nieprawidłowy wybór dystansów.', 'xrun')], 400);
+    }
+
+    foreach ($items as $item) {
+        $product_id = is_array($item) ? (int) ($item['product_id'] ?? 0) : 0;
+        $variation_id = is_array($item) ? (int) ($item['variation_id'] ?? 0) : 0;
+        $variation = $variation_id ? wc_get_product($variation_id) : null;
+        $original = $variation_id ? wc_get_product(xrun_zapisy_original_id($variation_id, 'product_variation')) : null;
+        $source = $original instanceof WC_Product_Variation ? $original : $variation;
+        $attrs = $source instanceof WC_Product_Variation ? $source->get_variation_attributes(false) : [];
+
+        if (
+            !xrun_zapisy_is_run_product($product_id)
+            || !$variation instanceof WC_Product_Variation
+            || $variation->get_parent_id() !== $product_id
+            || !$variation->is_purchasable()
+            || empty($attrs['dystans'])
+            || (isset($attrs['typ']) && $attrs['typ'] !== 'Bieg')
+            || (isset($item['kids']) && !is_array($item['kids']))
+        ) {
+            wp_send_json_error(['message' => __('Wybrany dystans jest niedostępny. Odśwież stronę i spróbuj ponownie.', 'xrun')], 400);
+        }
+
+        foreach ($item['kids'] ?? [] as $kid_id) {
+            if (!is_scalar($kid_id)) {
+                wp_send_json_error(['message' => __('Nieprawidłowe dane dziecka. Odśwież stronę i spróbuj ponownie.', 'xrun')], 400);
+            }
+        }
+
+        $group = xrun_distance_variation_group($variation_id);
+        if (isset($groups[$product_id][$group])) {
+            wp_send_json_error(['message' => __('Wybierz najwyżej jeden zwykły dystans, Kids i Vertical dla jednego biegu.', 'xrun')], 400);
+        }
+        $groups[$product_id][$group] = true;
+        $validated[] = ['product_id' => $product_id, 'variation' => $variation, 'group' => $group, 'kids' => $item['kids'] ?? []];
+    }
 
     // Usunięcie produktu ze sklepu z poziomu podsumowania (biegami zarządza wybór po lewej stronie)
     $remove_key = sanitize_text_field(wp_unslash($_POST['remove'] ?? ''));
@@ -1006,28 +1045,15 @@ add_action('wc_ajax_xrun_zapisy_sync', function () {
     // Walidację pól APF robi strona produktu, tu dane zawodnika zbiera checkout
     add_filter('wapf/skip_cart_validation', '__return_true');
 
-    $added_products = [];
-    foreach ($items as $item) {
-        $product_id = (int) ($item['product_id'] ?? 0);
-        $variation_id = (int) ($item['variation_id'] ?? 0);
-        $variation = $variation_id ? wc_get_product($variation_id) : null;
-
-        if (
-            isset($added_products[$product_id])
-            || !xrun_zapisy_is_run_product($product_id)
-            || !$variation instanceof WC_Product_Variation
-            || $variation->get_parent_id() !== $product_id
-            || !$variation->is_purchasable()
-        ) {
-            continue;
-        }
-        $added_products[$product_id] = true;
-
+    foreach ($validated as $item) {
+        $product_id = $item['product_id'];
+        $variation = $item['variation'];
+        $variation_id = $variation->get_id();
         $attributes = $variation->get_variation_attributes();
 
-        if (xrun_is_kids_variation($variation_id)) {
+        if ($item['group'] === 'kids') {
             $kid_ids = [];
-            foreach ((array) ($item['kids'] ?? []) as $kid_id) {
+            foreach ((array) $item['kids'] as $kid_id) {
                 $kid_id = xrun_zapisy_clean_row_id($kid_id);
                 if ($kid_id !== '') {
                     $kid_ids[$kid_id] = true;
