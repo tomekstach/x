@@ -1280,6 +1280,56 @@ add_filter('woocommerce_checkout_fields', function ($fields) {
     return $fields;
 }, 9999);
 
+/**
+ * Posiłek opiekuna przy biegach Kids był wybierany w formularzu, ale nie zawsze
+ * trafiał do danych opłaty Checkout Field Editor. Utrzymujemy opłatę 15 zł
+ * bezpośrednio w obliczeniach WooCommerce i unikamy podwójnego naliczenia.
+ */
+add_action('woocommerce_cart_calculate_fees', function ($cart) {
+    if (!function_exists('WC') || !WC()->session) {
+        return;
+    }
+
+    $meal = wp_unslash($_POST['billing_meal_opiekun'] ?? '');
+    if (is_array($meal)) {
+        $meal = reset($meal);
+    }
+    $meal = strtolower(trim(sanitize_text_field((string) $meal)));
+
+    if ($meal === '' || in_array($meal, ['0', 'nie', 'brak', 'none'], true)) {
+        return;
+    }
+
+    foreach ($cart->get_fees() as $fee) {
+        $name = strtolower(wp_strip_all_tags((string) $fee->name));
+        $amount = round((float) $fee->total, 2);
+
+        if (
+            abs($amount - 15.0) < 0.01
+            && (strpos($name, 'posiłek') !== false || strpos($name, 'opiekun') !== false || strpos($name, 'mięsny') !== false || strpos($name, 'wegetariański') !== false)
+        ) {
+            return;
+        }
+    }
+
+    $cart->add_fee(__('Posiłek opiekuna', 'xrun'), 15.0, false);
+}, 100);
+
+add_action('wp_footer', function () {
+    if (!is_checkout()) {
+        return;
+    }
+    ?>
+    <script>
+    jQuery(function ($) {
+        $(document).on('change', 'input[name="billing_meal_opiekun"]', function () {
+            $(document.body).trigger('update_checkout');
+        });
+    });
+    </script>
+    <?php
+});
+
 // Add your custom action
 function custom_woocommerce_before_main_content()
 {

@@ -599,6 +599,10 @@
 		queueSync();
 	});
 
+	$root.on('change', 'input[name="billing_meal_opiekun"]', function () {
+		$(document.body).trigger('update_checkout');
+	});
+
 	$root.on('click', '.xrun-summary__remove', function () {
 		pendingRemove = String($(this).attr('data-key'));
 		$(this).closest('li').addClass('is-removing');
