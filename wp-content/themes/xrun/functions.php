@@ -647,6 +647,10 @@ function custom_cron_event_callback()
                 // Get price for the product
                 if ($variationID > 0) {
                     $prices = get_field('boks_' . $i . '_cennik');
+                    // Boks bez cennika nie może przerwać aktualizacji pozostałych boksów
+                    if (!is_array($prices)) {
+                        continue;
+                    }
                     $pricesNumber = count($prices);
 
                     for ($j = 0; $j < $pricesNumber; $j++) {
@@ -654,6 +658,10 @@ function custom_cron_event_callback()
                         $dateTo = get_field('boks_' . $i . '_cennik_' . $j . '_do_kiedy');
                         // Create a DateTime object from the date string
                         $dateTime = DateTime::createFromFormat('d/m/Y H:i:s', $dateTo . ' 23:59:59');
+                        // Pomiń wiersz z pustą lub nieprawidłową datą
+                        if (!$dateTime) {
+                            continue;
+                        }
                         // Get the timestamp from the DateTime object
                         $timestamp = $dateTime->getTimestamp();
 
@@ -1294,6 +1302,42 @@ add_filter('woocommerce_checkout_fields', function ($fields) {
 
     return $fields;
 }, 9999);
+
+/**
+ * Zamówienie tylko z biegami Kids nie ma pól billing_first_name/last_name/phone (usuwane powyżej),
+ * więc jako dane zamawiającego zapisujemy dane opiekuna.
+ * Sprawdzamy przesłane dane, a nie zamówienie, bo przy wznowieniu płatności opiekun mógł poprawić swoje dane.
+ */
+add_action('woocommerce_checkout_create_order', function ($order, $data) {
+    $first_name = $data['billing_imie_opiekuna'] ?? '';
+    $last_name = $data['billing_nazwisko_opiekuna'] ?? '';
+    $phone = $data['billing_tel_opiekuna'] ?? '';
+
+    if (empty($data['billing_first_name']) && empty($data['billing_last_name']) && ($first_name !== '' || $last_name !== '')) {
+        $order->set_billing_first_name($first_name);
+        $order->set_billing_last_name($last_name);
+
+        if (empty($data['shipping_first_name']) && empty($data['shipping_last_name'])) {
+            $order->set_shipping_first_name($first_name);
+            $order->set_shipping_last_name($last_name);
+        }
+    }
+
+    if (empty($data['billing_phone']) && $phone !== '') {
+        $order->set_billing_phone($phone);
+    }
+}, 20, 2);
+
+// Starsze zamówienia Kids mają dane opiekuna tylko w meta - pokaż je na liście zamówień
+add_filter('woocommerce_admin_order_buyer_name', function ($buyer, $order) {
+    if ($order->get_billing_first_name() || $order->get_billing_last_name()) {
+        return $buyer;
+    }
+
+    $guardian = trim($order->get_meta('_billing_imie_opiekuna') . ' ' . $order->get_meta('_billing_nazwisko_opiekuna'));
+
+    return $guardian !== '' ? $guardian : $buyer;
+}, 10, 2);
 
 // Add your custom action
 function custom_woocommerce_before_main_content()

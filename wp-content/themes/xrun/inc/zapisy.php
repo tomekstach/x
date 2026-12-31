@@ -739,7 +739,7 @@ function xrun_zapisy_kid_row_html(string $id): string
     };
 
     ob_start();
-    ?>
+?>
     <div class="xrun-kid" data-id="<?php echo $id_attr; ?>">
         <div class="xrun-kid__head">
             <strong class="xrun-kid__title"><?php esc_html_e('Dziecko', 'xrun'); ?> <span class="xrun-kid__no"></span></strong>
@@ -762,8 +762,8 @@ function xrun_zapisy_kid_row_html(string $id): string
                 <label for="<?php echo $field('club'); ?>"><?php esc_html_e('Klub', 'xrun'); ?> <span class="xrun-optional">(<?php esc_html_e('opcjonalnie', 'xrun'); ?>)</span></label>
                 <input type="text" id="<?php echo $field('club'); ?>" name="<?php echo $name; ?>[club]" autocomplete="off">
             </p>
-            <p class="xrun-field">
-                <label for="<?php echo $field('city'); ?>"><?php esc_html_e('Miejscowość', 'xrun'); ?></label>
+            <p class="xrun-field xrun-field--required">
+                <label for="<?php echo $field('city'); ?>"><?php esc_html_e('Miejscowość', 'xrun'); ?> <abbr class="required" title="<?php esc_attr_e('wymagane', 'xrun'); ?>">*</abbr></label>
                 <input type="text" id="<?php echo $field('city'); ?>" name="<?php echo $name; ?>[city]" autocomplete="off">
             </p>
             <p class="xrun-field">
@@ -782,7 +782,7 @@ function xrun_zapisy_kid_row_html(string $id): string
             </fieldset>
         </div>
     </div>
-    <?php
+<?php
 
     return ob_get_clean();
 }
@@ -1221,6 +1221,9 @@ add_action('woocommerce_after_checkout_validation', function ($data, $errors) {
         }
         if ($kid['sex'] === '') {
             $errors->add('xrun_kid_sex', sprintf(__('%s: wybierz płeć dziecka.', 'xrun'), $label));
+        }
+        if ($kid['city'] === '') {
+            $errors->add('xrun_kid_city', sprintf(__('%s: podaj miejscowość dziecka.', 'xrun'), $label));
         }
     }
 }, 10, 2);
