@@ -619,6 +619,25 @@ function custom_schedule_cron_event()
 }
 add_action('wp', 'custom_schedule_cron_event');
 
+/**
+ * ID wariantu razem z ID jego tłumaczeń WPML (każdy język ma osobny wariant z własnymi cenami).
+ */
+function xrun_variation_ids_in_all_languages(int $variation_id): array
+{
+    $ids = [$variation_id];
+    $trid = apply_filters('wpml_element_trid', null, $variation_id, 'post_product_variation');
+
+    if ($trid) {
+        $translations = apply_filters('wpml_get_element_translations', null, $trid, 'post_product_variation');
+
+        if (is_array($translations)) {
+            $ids = array_merge($ids, array_map('intval', wp_list_pluck($translations, 'element_id')));
+        }
+    }
+
+    return array_values(array_unique(array_filter($ids)));
+}
+
 // Callback function for the cron event
 function custom_cron_event_callback()
 {
@@ -667,9 +686,17 @@ function custom_cron_event_callback()
 
                         if ($currentTimestamp < $timestamp and $currentPrice === 0) {
                             $currentPrice = $price;
-                            // Update the price for the product
-                            update_post_meta($variationID, '_sale_price', $currentPrice);
-                            update_post_meta($variationID, '_sale_price_dates_to', $timestamp);
+                            // Update the price for the product in all languages
+                            foreach (xrun_variation_ids_in_all_languages($variationID) as $id) {
+                                update_post_meta($id, '_sale_price', $currentPrice);
+                                update_post_meta($id, '_sale_price_dates_to', $timestamp);
+
+                                // update_post_meta() nie czyści zapisanych cen produktu nadrzędnego
+                                $parentID = wp_get_post_parent_id($id);
+                                if ($parentID) {
+                                    wc_delete_product_transients($parentID);
+                                }
+                            }
                         }
                     }
 
